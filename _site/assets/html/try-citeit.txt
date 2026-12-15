@@ -1,0 +1,56 @@
+<html>
+<head>
+  <title></title>
+  <style>
+	  margin: 10px, 25px, 20px, 25px
+  <style>
+</head>
+<body>
+
+
+
+<h3>Subject: Correction Request: Out-of-Context Quotations: "We don't need the votes"</h3>
+
+
+
+<p>Hello Rachel,</p>
+
+<p>While using one your old episodes to demo my Citation App, I came across a number of quotations that appear to be badly taken out of context.</p>
+
+<p><b>Episode Details</b>: Title: <b>"Maddow points out frightening truth about Trump’s lack of concern about votes"</b> <i>Air Date</i>: July 30, 2024</p>
+
+<p>Rachel Maddow rounds up instances in which Donald Trump not only assures his supporters that if he is elected they won't have to vote in the future, but also that even for this 2024 election he does not need votes. Maddow posits that the reason Trump doesn't care about votes is that he intends to win by manipulating the administration of the voting tabulation.</p>
+
+<ul>
+  <li><a href="https://www.msnbc.com/rachel-maddow/watch/maddow-points-out-frightening-truth-about-trump-s-lack-of-concern-about-votes-215958085917">Link to Episode</a></li>
+
+<li><b>My Analysis</b>: I drafted a write-up on my citation site outlining five quotations from the episode that I believe were misrepresented. Each quote includes context provided by the Citation App, which links to the full transcript and video clip:</li>
+
+<li><a href="https://pages.citeit.net/2024/11/11/rachel-maddow-out-of-context-quotations/">My Review of quotations and context</a></li>
+
+</ul>
+
+<b>QUESTIONS:</b>
+<ol>
+<li>Does your team conduct fact checks to ensure quotes are accurately represented?</li>
+<li>Do you stand by the portrayal of these quotes as evidence that Trump lacked concern for getting votes?</li>
+<li>Were you aware of <a href="https://www.msnbc.com/rachel-maddow-show/maddowblog/donald-trump-keep-saying-dont-need-votes-election-2024-rcna163808">Steve Benen’s analysis</a> (July 26, 2024), which suggests Trump’s comments above not needing votes were not to be taken literally, and instead Trump though support from voters would be effortless, barring electoral fraud.</li>
+</ol>
+
+<p>I would appreciate your comments on these points by Wed November 20 @12pm (Eastern) before I share my findings publicly.<p>
+
+<p>Thank you for your attention to this matter.</p>
+
+<p>Best regards, Tim</p>
+
+<p>Tim Langeman<br />
+Akron, PA
+<a href="https://www.citeit.net">https://www.citeit.net</a>
+
+
+<h3>Screenshot</h3>
+<img src="Rachel-Maddow-corrections-request.png" alt="Rachel Maddow corrections request"></img>
+
+
+</body>
+</html>

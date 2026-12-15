@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>
+      Copsplaining: What is Copsplaining?
+    </title>
+    <meta charset="UTF-8"/>
+    
+    <meta http-equiv="x-ua-compatible" content="ie=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"/>
+    <link rel="stylesheet" href="/style.css?v="  />
+
+    <script src="/assets/js/citeit-main.js"></script>
+    <link rel="shortcut icon" href="assets/images/favicon.png" />
+    <script src="/js/alpine.js?v="></script>
+
+      <!-- CiteIt Javascript Dependencies
+      - jQuery: manipulate Dom: 
+      - query api.CiteIt.net
+      - download JSON to hidden citeit_container div
+      - add arrows and popup links to q tags and blockquotes
+
+  1) jQuery -->
+  <script src="/assets/js/lib/jquery-1.12.4.min.js"></script>
+
+  <!-- 2) jQuery Migrate: Used to migrate jQuery: https://github.com/jquery/jquery-migrate -->
+  <script src="/assets/js/lib/jquery-migrate-1.4.1.min.js"></script>
+
+  <!-- 3) Generate q-tag Popup -->
+  <script src="/assets/wordpress/plugins/CiteIt.net/lib/jquery-ui-1.12.1/jquery-ui.min.js"></script>
+
+  <!-- 4) Calculate JSON Hash values using sha256 library -->
+  <script src='/assets/wordpress/plugins/Citeit.net/lib/forge-sha256/build/forge-sha256.min.js' defer></script>
+
+  <!-- 5) jsVideoUrlParser: Detect Domain: Determine if an Embed code can be use: YouTube, Vimeo, Soundcloud -->
+  <script src='/assets/wordpress/plugins/CiteIt.net/lib/jsVideoUrlParser/dist/jsVideoUrlParser.min.js' defer></script>
+
+  <!--CSS Styles: CiteIt & JQuery Popup Window -->
+  <link rel='stylesheet' id='jQuery-ui'  href='/assets/wordpress/plugins/CiteIt.net/lib/jquery-ui-1.12.1/jquery-ui.min.css' type='text/css' media='all' />
+  <link rel='stylesheet' id='CiteIt-css'  href='/assets/wordpress/plugins/CiteIt.net/css/quote-context-style.css' type='text/css' media='all' />
+  
+  <!-- 6) Main CiteIt Javascript Code: Download JSON & Create Popup windows and Expanding Arrows  -->
+  <script src='/assets/wordpress/plugins/Citeit.net/js/versions/0.4/CiteIt-quote-context.js' defer></script>
+
+  <!-- hide Tiny MCE -->
+  <!--script src="https://cdn.tiny.cloud/1/scnw5ns1yumqe042c4r7c55bwser40g3f4k1h15lq07aqpmq/tinymce/4/tinymce.min.js" referrerpolicy="origin"></script-->
+
+  <!-- Bigfoot footnotes: http://www.bigfootjs.com/ -->
+  <script src="/assets/js/bigfoot/dist/bigfoot.min.js" defer></script>
+  <link rel="stylesheet" href="/assets/js/bigfoot/dist/bigfoot-default.css" />
+
+  <!-- Lazy Load Images -->
+  <script src="/assets/js/lazysizes.min.js" async=""></script>
+
+
+  
+
+  <link rel='stylesheet' id='organictabs-css'  href='/assets/css/organictabs.css' type='text/css' media='all' />
+  <script type="text/javascript" src="/assets/js/OrganicTabs/js/organictabs.jquery.js"></script>
+
+  <style>
+		blockquote {
+		  border-left: 7px solid #ccc;
+		  padding-left: 25px;
+		  margin-left: 40px;
+		  color: #555;
+		  font-style: italic;
+		}   	  
+	  
+    </style>
+
+
+
+  </head>
+  <body>
+    
+    <nav class="bg-white">
+      <div id="building_trust" class="max-w-7xl m-auto flex justify-between items-center">
+        <div class="py-4">
+          <div class="ml-2 sm:ml-0 md:ml-0">
+              <a class="" href="/">
+
+                <div class="flex">
+                  <!--picture>
+                      <source srcset="/assets/images/CiteIt-logo-C.webp" type="image/webp">
+                      <source srcset="/assets/images/CiteIt-logo-C.png" type="image/png">
+                      <img src="/assets/images/CiteIt-logo-C.png" alt="CiteIt logo" width="56" height="56">
+                  </picture-->
+
+
+                </div>
+              </a>
+                  <span class="mt-2 ml-4 text-md font-bold font-header text-gray-900"><a href="/">Copsplaining.org</a></span>
+          </div>
+        </div>
+        <ul class="hidden md:flex justify-between items-center space-x-10 mr-8">
+          
+            <li>
+              <a href="/what-is-copsplaining" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                What is Copsplaining?
+              </a>
+            </li>
+          
+            <li>
+              <a href="/examples" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                Examples
+              </a>
+            </li>
+          
+            <li>
+              <a href="/how-copsplaining-is-harmful" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                How Copsplaining is Harmful
+              </a>
+            </li>
+          
+            <li>
+              <a href="/quota-driven-policing" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                Quota-driven Policing
+              </a>
+            </li>
+          
+            <li>
+              <a href="/a-better-way" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                A Better Way
+              </a>
+            </li>
+          
+            <li>
+              <a href="/about" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                About
+              </a>
+            </li>
+          
+        </ul>
+        <div class="flex md:hidden mr-2 sm:mr-4">
+          <!-- Mobile menu button -->
+          <button id="mobile-menu-btn"
+            class="inline-flex items-center justify-center p-2 rounded-md text-gray-900 hover:text-blue-400 hover:bg-gray-700 focus:outline-none" aria-expanded="false" aria-controls="mobile-menu">
+            <span class="sr-only">Open main menu</span>
+            <!-- Icon when menu is closed (hamburger). Menu open: hidden, Menu closed: visible -->
+            <svg id="menu-icon-closed" class="h-6 w-6"
+              xmlns="http://www.w3.org/2000/svg" style="fill: none; stroke: currentColor;" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <!-- Icon when menu is open (X). Menu open: visible, Menu closed: hidden -->
+            <svg id="menu-icon-open" class="h-6 w-6 hidden"
+              xmlns="http://www.w3.org/2000/svg" style="fill: none; stroke: currentColor;" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="mobile-menu" class="lg:hidden hidden">
+        <div class="pt-2 pb-3 space-y-1">
+        
+
+            <a href="/what-is-copsplaining" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                What is Copsplaining?
+            </a>
+        
+
+            <a href="/examples" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                Examples
+            </a>
+        
+
+            <a href="/how-copsplaining-is-harmful" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                How Copsplaining is Harmful
+            </a>
+        
+
+            <a href="/quota-driven-policing" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                Quota-driven Policing
+            </a>
+        
+
+            <a href="/a-better-way" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                A Better Way
+            </a>
+        
+
+            <a href="/about" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                About
+            </a>
+        
+        </div>
+      </div>
+    </nav>
+    <script>
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-menu');
+      var iconClosed = document.getElementById('menu-icon-closed');
+      var iconOpen = document.getElementById('menu-icon-open');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!expanded));
+        menu.classList.toggle('hidden');
+        iconClosed.classList.toggle('hidden');
+        iconOpen.classList.toggle('hidden');
+      });
+    })();
+    </script>
+
+
+<div id="page_container">
+
+    <main class="mt-4 max-w-7xl px-4 sm:px-6 ">
+    <!--main class="mt-4 mx-auto max-w-7xl px-4 sm:px-6 "-->
+      <div class="lg:grid lg:grid-cols-12 lg:gap-8">
+        <div class="sm:text-center md:max-w-2xl md:mx-auto lg:col-span-6 lg:text-left">
+		  
+		  <h1>
+            <span class="mt-1 block text-4xl tracking-tight font-extrabold sm:text-5xl">
+              <span class="block font-header text-gray-900">About</span>
+            </span>
+          </h1>          
+
+        </div>
+      </div>
+    </main>  
+
+<br />
+
+
+<p>I trace the origins of this "Copsplaining" website to my frustration with rhetoric that seeks to preemptively deprive critics of legitimacy:</p>
+
+<p>During the Iraq War, President Bush said:</p>
+
+<blockquote>You're either with us or with the terrorists</blockquote><br />
+
+<p>Couldn't there be any "legitimate" critics of the Iraq War who aren't "with the terrorists"?</p>
+
+<p>This rhetorical approach is deliberately designed to exclude such a possibility.</p>
+
+<p>It appears to me that Copsplaining is similarly oriented around <b>excluding the legitimacy of critics</b> and accountability.</p>
+
+
+<h2>Analyzing Rhetoric with AI</h2>
+<p>Before I analyzed copsplaining, I used AI to analyze Countries' propaganda</p>
+
+<h2>My Own Experience with the Police</h2>
+
+
+<h2>How I Gathered and Processed the Data</h2>
+
+
+<h2>Source Code for this Site</h2>
+
+
+
+
+  </div> <!--list-wrap-->
+
+</div><!--example-one-->
+
+</div>
+
+<!--div id="nav_footer" class="nav">
+  <ul id="footer">
+    <li><a href="/">Home</a></li>  
+    <li><a href="/demo/">Demos</a></li>
+    <li><a href="/try">Try CiteIt!</a></li>
+    <li><a href="https://pages.citeit.net/">Blog</a></li>
+    <li><a href="/code/">Code</a></li>  
+    <li><a href="/about/?tab=faq">FAQ</a></li>
+    <li><a href="/about/">About</a></li>
+  </ul>
+</div-->
+
+<div id='citeit_container'><!-- CiteIt-quote-context.js injects data returned from lookup in this hidden div --></div>
+
+<script>
+
+  // Default Base URL to current URL (www.citeit.net or localhost:8080 )
+  citing_url = document.getElementById('citing_url');
+  if(citing_url != null){
+    document.getElementById('citing_url').value = window.location.href;
+  }
+  
+  // Call CiteIt.net plugin on all q-tags and blockquotes:
+  jQuery(document).ready(function(){
+
+      jQuery('q, blockquote').quoteContext();
+
+      // Highlight YouTube Expansion
+      setTimeout(function(){
+        jQuery("span.view_on_youtube").addClass("highlight");
+      }, 1000);
+
+  });
+
+</script>
+
+<!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-D3XYRZGC3T"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-D3XYRZGC3T');
+  </script>
+
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-8064103-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-8064103-1');
+</script>
+
+
+
+
+
+
+  <style type="text/css">
+      .twitter_main {
+        border-radius: 25px;
+        border-width: 2px !important;
+        padding: 15px 15px 25px 16px !important;
+        max-width: 540px;
+        font-size: 110%;
+      }
+
+      .twitter_blockquote {
+        background-color: #F8F3D2;
+        border-radius: 25px;
+        border-width: 2px !important;
+        margin: 0px 15px;
+        padding: 25px;
+        width: 93%;
+        max-width: 540px;
+        margin-top: 20px;
+      }
+      .twitter_blockquote p {
+        width: 100%;
+      }
+  </style>
+
+  </body>
+</html>

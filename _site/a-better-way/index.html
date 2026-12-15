@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>
+      Copsplaining: What is Copsplaining?
+    </title>
+    <meta charset="UTF-8"/>
+    
+    <meta http-equiv="x-ua-compatible" content="ie=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"/>
+    <link rel="stylesheet" href="/style.css?v="  />
+
+    <script src="/assets/js/citeit-main.js"></script>
+    <link rel="shortcut icon" href="assets/images/favicon.png" />
+    <script src="/js/alpine.js?v="></script>
+
+      <!-- CiteIt Javascript Dependencies
+      - jQuery: manipulate Dom: 
+      - query api.CiteIt.net
+      - download JSON to hidden citeit_container div
+      - add arrows and popup links to q tags and blockquotes
+
+  1) jQuery -->
+  <script src="/assets/js/lib/jquery-1.12.4.min.js"></script>
+
+  <!-- 2) jQuery Migrate: Used to migrate jQuery: https://github.com/jquery/jquery-migrate -->
+  <script src="/assets/js/lib/jquery-migrate-1.4.1.min.js"></script>
+
+  <!-- 3) Generate q-tag Popup -->
+  <script src="/assets/wordpress/plugins/CiteIt.net/lib/jquery-ui-1.12.1/jquery-ui.min.js"></script>
+
+  <!-- 4) Calculate JSON Hash values using sha256 library -->
+  <script src='/assets/wordpress/plugins/Citeit.net/lib/forge-sha256/build/forge-sha256.min.js' defer></script>
+
+  <!-- 5) jsVideoUrlParser: Detect Domain: Determine if an Embed code can be use: YouTube, Vimeo, Soundcloud -->
+  <script src='/assets/wordpress/plugins/CiteIt.net/lib/jsVideoUrlParser/dist/jsVideoUrlParser.min.js' defer></script>
+
+  <!--CSS Styles: CiteIt & JQuery Popup Window -->
+  <link rel='stylesheet' id='jQuery-ui'  href='/assets/wordpress/plugins/CiteIt.net/lib/jquery-ui-1.12.1/jquery-ui.min.css' type='text/css' media='all' />
+  <link rel='stylesheet' id='CiteIt-css'  href='/assets/wordpress/plugins/CiteIt.net/css/quote-context-style.css' type='text/css' media='all' />
+  
+  <!-- 6) Main CiteIt Javascript Code: Download JSON & Create Popup windows and Expanding Arrows  -->
+  <script src='/assets/wordpress/plugins/Citeit.net/js/versions/0.4/CiteIt-quote-context.js' defer></script>
+
+  <!-- hide Tiny MCE -->
+  <!--script src="https://cdn.tiny.cloud/1/scnw5ns1yumqe042c4r7c55bwser40g3f4k1h15lq07aqpmq/tinymce/4/tinymce.min.js" referrerpolicy="origin"></script-->
+
+  <!-- Bigfoot footnotes: http://www.bigfootjs.com/ -->
+  <script src="/assets/js/bigfoot/dist/bigfoot.min.js" defer></script>
+  <link rel="stylesheet" href="/assets/js/bigfoot/dist/bigfoot-default.css" />
+
+  <!-- Lazy Load Images -->
+  <script src="/assets/js/lazysizes.min.js" async=""></script>
+
+
+  
+
+  <link rel='stylesheet' id='organictabs-css'  href='/assets/css/organictabs.css' type='text/css' media='all' />
+  <script type="text/javascript" src="/assets/js/OrganicTabs/js/organictabs.jquery.js"></script>
+
+  <style>
+		blockquote {
+		  border-left: 7px solid #ccc;
+		  padding-left: 25px;
+		  margin-left: 40px;
+		  color: #555;
+		  font-style: italic;
+		}   	  
+	  
+    </style>
+
+
+
+  </head>
+  <body>
+    
+    <nav class="bg-white">
+      <div id="building_trust" class="max-w-7xl m-auto flex justify-between items-center">
+        <div class="py-4">
+          <div class="ml-2 sm:ml-0 md:ml-0">
+              <a class="" href="/">
+
+                <div class="flex">
+                  <!--picture>
+                      <source srcset="/assets/images/CiteIt-logo-C.webp" type="image/webp">
+                      <source srcset="/assets/images/CiteIt-logo-C.png" type="image/png">
+                      <img src="/assets/images/CiteIt-logo-C.png" alt="CiteIt logo" width="56" height="56">
+                  </picture-->
+
+
+                </div>
+              </a>
+                  <span class="mt-2 ml-4 text-md font-bold font-header text-gray-900"><a href="/">Copsplaining.org</a></span>
+          </div>
+        </div>
+        <ul class="hidden md:flex justify-between items-center space-x-10 mr-8">
+          
+            <li>
+              <a href="/what-is-copsplaining" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                What is Copsplaining?
+              </a>
+            </li>
+          
+            <li>
+              <a href="/examples" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                Examples
+              </a>
+            </li>
+          
+            <li>
+              <a href="/how-copsplaining-is-harmful" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                How Copsplaining is Harmful
+              </a>
+            </li>
+          
+            <li>
+              <a href="/quota-driven-policing" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                Quota-driven Policing
+              </a>
+            </li>
+          
+            <li>
+              <a href="/a-better-way" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                A Better Way
+              </a>
+            </li>
+          
+            <li>
+              <a href="/about" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                About
+              </a>
+            </li>
+          
+        </ul>
+        <div class="flex md:hidden mr-2 sm:mr-4">
+          <!-- Mobile menu button -->
+          <button id="mobile-menu-btn"
+            class="inline-flex items-center justify-center p-2 rounded-md text-gray-900 hover:text-blue-400 hover:bg-gray-700 focus:outline-none" aria-expanded="false" aria-controls="mobile-menu">
+            <span class="sr-only">Open main menu</span>
+            <!-- Icon when menu is closed (hamburger). Menu open: hidden, Menu closed: visible -->
+            <svg id="menu-icon-closed" class="h-6 w-6"
+              xmlns="http://www.w3.org/2000/svg" style="fill: none; stroke: currentColor;" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <!-- Icon when menu is open (X). Menu open: visible, Menu closed: hidden -->
+            <svg id="menu-icon-open" class="h-6 w-6 hidden"
+              xmlns="http://www.w3.org/2000/svg" style="fill: none; stroke: currentColor;" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="mobile-menu" class="lg:hidden hidden">
+        <div class="pt-2 pb-3 space-y-1">
+        
+
+            <a href="/what-is-copsplaining" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                What is Copsplaining?
+            </a>
+        
+
+            <a href="/examples" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                Examples
+            </a>
+        
+
+            <a href="/how-copsplaining-is-harmful" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                How Copsplaining is Harmful
+            </a>
+        
+
+            <a href="/quota-driven-policing" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                Quota-driven Policing
+            </a>
+        
+
+            <a href="/a-better-way" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                A Better Way
+            </a>
+        
+
+            <a href="/about" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                About
+            </a>
+        
+        </div>
+      </div>
+    </nav>
+    <script>
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-menu');
+      var iconClosed = document.getElementById('menu-icon-closed');
+      var iconOpen = document.getElementById('menu-icon-open');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!expanded));
+        menu.classList.toggle('hidden');
+        iconClosed.classList.toggle('hidden');
+        iconOpen.classList.toggle('hidden');
+      });
+    })();
+    </script>
+
+
+<div id="page_container">
+
+    <main class="mt-4 max-w-7xl px-4 sm:px-6 ">
+    <!--main class="mt-4 mx-auto max-w-7xl px-4 sm:px-6 "-->
+      <div class="lg:grid lg:grid-cols-12 lg:gap-8">
+        <div class="sm:text-center md:max-w-2xl md:mx-auto lg:col-span-6 lg:text-left">
+		      <h1>
+            <span class="mt-1 block text-4xl tracking-tight font-extrabold sm:text-5xl">
+              <span class="block font-header text-gray-900">What is a Better Way?</span>
+            </span>
+          </h1>          
+
+        </div>
+      </div>
+    </main>  
+
+<br />
+
+
+<h2 class="mt-2 block text-3xl tracking-tight font-extrabold sm:text-4xl">Verbal Judo?</h2>
+
+<p>I don't know a lot about "<b>verbal judo</b>", but it starts from a different standpoint than <b>copsplaining</b>, which seeks to <i>dominate, suppress, and avoid accountability</i>:</p>
+
+Verbal Judo author Dr. George Thompson described five observations he called the <b><a href="https://peacefulleadersacademy.com/blog/verbal-judo-techniques/#:~:text=5%20Core%20Competencies.-,The%205%20Universal%20Truths,-In%20the%20book">5 Universal Truths</a></b>.
+<ol style="list-style: decimal; margin-left:45px;">
+<li>People want to be treated with <b>dignity and respect</b>.</li>
+<li>They prefer to be <b>asked, not ordered</b>.</li>
+<li>They want to <b>know why something is being requested</b>.</li>
+<li>They want <b>options, not threats</b>.</li>
+<li>They want a <b>second chance</b> when they mess up.</li>
+</ol>
+
+<p>Each truth comes back to <b>dignity</b>, which can help build <b>Trust</b> and <b>Psychological Safety</b> even in short exchanges.</p>
+
+<b>Read More:</b>
+<ul style="list-style-type: disc; margin-left: 40px;">
+<li><a href="https://www.iup.edu/teachingexcellence/files/reflective_practice/past_events/2018-19/facilitating_challenging_conversations_in_the_classroom/11-7-18-rplgm-de-escalation-powerpoint-verbal-judo.pdf">Municipal Police Officcers' Education: Basic Curriculum</a></li>
+<li><a href="https://www.police1.com/police-products/training-products/articles/verbal-judo-a-safer-way-for-everyone-k9M0szbm4S8afNdN/">Police1: Verbal Judo: A Safer Way for Everyone</a></li>
+<li><a href="https://www.cpr.org/show-segment/how-to-use-verbal-judo-to-defuse-a-tense-police-situation/">Colorodo Public Radio</a></li></ul>
+<br />
+
+<h2 class="mt-2 block text-3xl tracking-tight font-extrabold sm:text-4xl">Ask AI:</h2>
+
+<h3 class="mt-2 block text-xl tracking-tight font-extrabold sm:text-2xl">Q: How might police develop an alternative rhetorical playbook which is more respectful of the community and less alienating?</h3>
+<div class="main-content ng-trigger ng-trigger-routeChangeAnimation">
+<div class="content-container">
+<div class="xap-uploader-dropzone chat-container ng-trigger ng-trigger-chatHistoryImmersiveTransitions">
+<div id="chat-history" class="chat-history-scroll-container lm">
+<div id="e438198fd0d0b911" class="conversation-container message-actions-hover-boundary ng-star-inserted">
+<div>
+<div class="response-container response-container-with-gpi ng-tns-c1600097382-15 no-background">
+<div class="presented-response-container ng-tns-c1600097382-15">
+<div class="response-container-content ng-tns-c1600097382-15">
+<div class="response-content ng-tns-c1600097382-15">
+<div class="container">
+<div id="model-response-message-contentr_e438198fd0d0b911" class="markdown markdown-main-panel enable-luminous-fast-follows enable-updated-hr-color tutor-markdown-rendering" dir="ltr" aria-busy="false" aria-live="off"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="89e849ecb816aa7c" class="conversation-container message-actions-hover-boundary ng-star-inserted">
+<div>
+<h3 aria-live="off" aria-busy="false">A: <a href="https://gemini.google.com/share/d/1uiajRnKGDfZrcbAH0waPn4eNeKQwXk-i?usp=sharing">GEMINI RESPONSE&nbsp;</a></h3>
+<div aria-live="off" aria-busy="false">To move away from <a href="https://www.openpolitics.com/copsplaining/">alienating &ldquo;copsplaining&rdquo; scripts</a>, law enforcement agencies can adopt a communication framework rooted in <b data-path-to-node="0" data-index-in-node="124">Procedural Justice</b>, <b data-path-to-node="0" data-index-in-node="144">Trauma-Informed Care</b>, and <b data-path-to-node="0" data-index-in-node="170">Collaborative Policing</b>.</div>
+<div class="response-container response-container-with-gpi ng-tns-c1600097382-18 no-background response-container-has-multiple-responses">
+<div class="presented-response-container ng-tns-c1600097382-18">
+<div class="response-container-content ng-tns-c1600097382-18">
+<div class="response-content ng-tns-c1600097382-18">
+<div class="container">
+<div id="model-response-message-contentr_89e849ecb816aa7c" class="markdown markdown-main-panel enable-luminous-fast-follows enable-updated-hr-color tutor-markdown-rendering" dir="ltr" aria-busy="false" aria-live="polite">
+<p data-path-to-node="1">An alternative rhetorical playbook would focus on transparency, active listening, and respect for constitutional rights rather than conversational dominance.</p>
+<h3 data-path-to-node="2" class="mt-2 block text-xl tracking-tight font-extrabold sm:text-2xl">
+1. Transparency Over Deflection (The &ldquo;Why&rdquo; Before the &ldquo;What&rdquo;)</h3>
+<ul>
+<li style="list-style-type: none;">
+<ul class="indent" data-path-to-node="3">
+<li>
+<p data-path-to-node="3,0,0"><b data-path-to-node="3,0,0" data-index-in-node="0">The Alienating Approach:</b> <i data-path-to-node="3,0,0" data-index-in-node="25">&ldquo;I don&rsquo;t need to tell you why I stopped you, we&rsquo;ll figure it out later.&rdquo;</i></p>
+</li>
+<li>
+<p data-path-to-node="3,1,0"><b data-path-to-node="3,1,0" data-index-in-node="0">The Respectful Alternative (The Explained-Action Script):</b> Officers state the explicit, lawful reason for the encounter within the first 30 seconds.</p>
+</li>
+<li>
+<p data-path-to-node="3,2,0"><b data-path-to-node="3,2,0" data-index-in-node="0">Rhetorical Shift:</b> <i data-path-to-node="3,2,0" data-index-in-node="18">&ldquo;Hello, I am Officer [Name]. The reason I am stopping you today is because your driver&rsquo;s side brake light is out. My goal is just to make sure you&rsquo;re safe on the road. Can I please see your driver&rsquo;s license?&rdquo;</i></p>
+</li>
+<li>
+<p data-path-to-node="3,3,0"><b data-path-to-node="3,3,0" data-index-in-node="0">Why it works:</b> It establishes immediate legal justification, eliminating the anxiety of the unknown and removing the feeling that the officer is looking for a pretextual reason to arrest.</p>
+</li>
+</ul>
+</li>
+</ul>
+<h3 data-path-to-node="2" class="mt-2 block text-xl tracking-tight font-extrabold sm:text-2xl">
+2. Validating Rights Instead of Weaponizing Them</h3>
+<ul class="indent">
+<li style="list-style-type: none;">
+<ul data-path-to-node="5">
+<li>
+<p data-path-to-node="5,0,0"><b data-path-to-node="5,0,0" data-index-in-node="0">The Alienating Approach:</b> <i data-path-to-node="5,0,0" data-index-in-node="25">&ldquo;If you have nothing to hide, why won&rsquo;t you let me search?&rdquo;</i> or <i data-path-to-node="5,0,0" data-index-in-node="88">&ldquo;Where did you get your law degree?&rdquo;</i></p>
+</li>
+<li>
+<p data-path-to-node="5,1,0"><b data-path-to-node="5,1,0" data-index-in-node="0">The Respectful Alternative (The Right-Acknowledging Script):</b> Explicitly acknowledging that exercising a right is normal and not a sign of guilt.</p>
+</li>
+<li>
+<p data-path-to-node="5,2,0"><b data-path-to-node="5,2,0" data-index-in-node="0">Rhetorical Shift:</b> <i data-path-to-node="5,2,0" data-index-in-node="18">&ldquo;I understand you have a legal right to decline a search of your vehicle, and I respect that. Because I noticed [specific observation], I wanted to ask, but you are absolutely within your rights to say no.&rdquo;</i></p>
+</li>
+<li>
+<p data-path-to-node="5,3,0"><b data-path-to-node="5,3,0" data-index-in-node="0">Why it works:</b> It neutralizes the adversarial dynamic. When officers validate a citizen&rsquo;s rights rather than treating them as a hurdle or an insult, it builds immediate institutional legitimacy.</p>
+</li>
+</ul>
+</li>
+</ul>
+<h3 data-path-to-node="2" class="mt-2 block text-xl tracking-tight font-extrabold sm:text-2xl">
+3. De-escalation Through Active Listening and Echoing</h3>
+<ul class="indent">
+<li style="list-style-type: none;">
+<ul data-path-to-node="7">
+<li>
+<p data-path-to-node="7,0,0"><b data-path-to-node="7,0,0" data-index-in-node="0">The Alienating Approach:</b> <i data-path-to-node="7,0,0" data-index-in-node="25">&ldquo;Stop resisting!&rdquo;</i> (used to override physical or verbal panic) or <i data-path-to-node="7,0,0" data-index-in-node="90">&ldquo;I don&rsquo;t want to argue.&rdquo;</i></p>
+</li>
+<li>
+<p data-path-to-node="7,1,0"><b data-path-to-node="7,1,0" data-index-in-node="0">The Respectful Alternative (The Communication Loop Script):</b> Echoing the citizen&rsquo;s concerns to show they have been heard before giving an order.</p>
+</li>
+<li>
+<p data-path-to-node="7,2,0"><b data-path-to-node="7,2,0" data-index-in-node="0">Rhetorical Shift:</b> <i data-path-to-node="7,2,0" data-index-in-node="18">&ldquo;I hear that you are frustrated and that you feel this stop is unfair. I want to make sure I understand your perspective. Right now, I need you to step out of the vehicle so we can resolve this safely, and then I want to hear the rest of what you have to say.&rdquo;</i></p>
+</li>
+<li>
+<p data-path-to-node="7,3,0"><b data-path-to-node="7,3,0" data-index-in-node="0">Why it works:</b> It addresses the emotional temperature of the encounter. Humans are far more likely to comply when they feel their grievances have been acknowledged, even if the officer cannot ultimately agree with them.</p>
+</li>
+</ul>
+</li>
+</ul>
+<h3 data-path-to-node="2" class="mt-2 block text-xl tracking-tight font-extrabold sm:text-2xl">
+4. Replacing Command-Presence with Collaboration</h3>
+<ul class="indent">
+<li style="list-style-type: none;">
+<ul data-path-to-node="9">
+<li>
+<p data-path-to-node="9,0,0"><b data-path-to-node="9,0,0" data-index-in-node="0">The Alienating Approach:</b> <i data-path-to-node="9,0,0" data-index-in-node="25">&ldquo;We can do this the easy way or the hard way.&rdquo;</i></p>
+</li>
+<li>
+<p data-path-to-node="9,1,0"><b data-path-to-node="9,1,0" data-index-in-node="0">The Respectful Alternative (The Choice and Consequence Script):</b> Laying out options calmly, neutrally, and professionally without using threatening or mocking language.</p>
+</li>
+<li>
+<p data-path-to-node="9,2,0"><b data-path-to-node="9,2,0" data-index-in-node="0">Rhetorical Shift:</b> <i data-path-to-node="9,2,0" data-index-in-node="18">&ldquo;To resolve this encounter, the law requires that I review your identification. If you choose not to provide it, the law requires me to detain you until we can verify who you are. I would prefer to just write a quick warning and let you go. How would you like to proceed?&rdquo;</i></p>
+</li>
+<li>
+<p data-path-to-node="9,3,0"><b data-path-to-node="9,3,0" data-index-in-node="0">Why it works:</b> It removes personal ego from the interaction. Instead of an officer asserting personal dominance, they frame themselves as an agent of a neutral legal process, passing agency back to the citizen.</p>
+</li>
+</ul>
+</li>
+</ul>
+<h3 data-path-to-node="2" class="mt-2 block text-xl tracking-tight font-extrabold sm:text-2xl">
+5. Accountability in Mistakes (The Self-Correction Script)</h3>
+<ul class="indent">
+<li style="list-style-type: none;">
+<ul data-path-to-node="11">
+<li>
+<p data-path-to-node="11,0,0"><b data-path-to-node="11,0,0" data-index-in-node="0">The Alienating Approach:</b> <i data-path-to-node="11,0,0" data-index-in-node="25">&ldquo;I just got here, I don&rsquo;t know what happened,&rdquo;</i> or doubling down on a mistake to save face.</p>
+</li>
+<li>
+<p data-path-to-node="11,1,0"><b data-path-to-node="11,1,0" data-index-in-node="0">The Respectful Alternative (The De-escalation of Error Script):</b> Openly admitting when a mistake or misunderstanding has occurred.</p>
+</li>
+<li>
+<p data-path-to-node="11,2,0"><b data-path-to-node="11,2,0" data-index-in-node="0">Rhetorical Shift:</b> <i data-path-to-node="11,2,0" data-index-in-node="18">&ldquo;I apologize. I thought your vehicle matched the description of one involved in an incident down the street, but looking closer, I see I was mistaken. Thank you for your patience while I verified that. Have a safe night.&rdquo;</i></p>
+</li>
+<li>
+<p data-path-to-node="11,3,0"><b data-path-to-node="11,3,0" data-index-in-node="0">Why it works:</b> Nothing builds public trust faster than a powerful institution admitting it was wrong. It proves to the community that the police are bound by the same standards of truth and reality as everyone else.</p>
+</li>
+</ul>
+</li>
+</ul>
+<h3 data-path-to-node="12">Institutional Support: Moving Past the &ldquo;Script&rdquo;</h3>
+<p data-path-to-node="13">For an alternative playbook to work, police departments must change how officers are evaluated. If an officer&rsquo;s performance is judged solely by the number of tickets written or arrests made, they will inevitably default to aggressive, high-pressure &ldquo;copsplaining&rdquo; tactics to meet quotas.</p>
+<p data-path-to-node="14">True rhetorical reform requires training officers in <a href="https://en.wikipedia.org/wiki/Procedural_justice"><b data-path-to-node="14" data-index-in-node="53">Procedural Justice</b></a>&mdash;a framework proving that <i data-path-to-node="14" data-index-in-node="97">how</i> the public is treated matters just as much as the legal outcome of the interaction. When citizens feel they were given a voice, treated with dignity, and shown that the authorities were neutral, trust in the system is preserved&mdash;even if they receive a ticket.</p>
+</div>
+</div>
+<div class="response-footer gap complete"></div>
+</div>
+</div>
+</div>
+<div class="response-container-footer ng-tns-c1600097382-18 ng-star-inserted">
+<div class="actions-container-v2 ng-tns-c913613895-19">
+<div class="buttons-container-v2 ng-tns-c913613895-19 ng-star-inserted">
+
+
+
+<h2 class="mt-10 mb-5 block text-3xl tracking-tight font-extrabold sm:text-4xl">ELSEWHERE</h2>
+
+<div class="ng-tns-c913613895-19 ng-star-inserted">
+<div class="menu-button-wrapper ng-tns-c913613895-19 ng-star-inserted">
+<div class="more-menu-button-container ng-tns-c913613895-19">
+<p><b>Procedural justice</b>&nbsp;is the idea of fairness in the processes that resolve disputes and allocate resources. One aspect of procedural justice is related to discussions of the&nbsp;<a title="Administration of justice" href="https://en.wikipedia.org/wiki/Administration_of_justice">administration of justice</a>&nbsp;and legal proceedings. This sense of procedural justice is connected to&nbsp;<a title="Due process" href="https://en.wikipedia.org/wiki/Due_process">due process</a>&nbsp;(U.S.),&nbsp;<a title="Fundamental justice" href="https://en.wikipedia.org/wiki/Fundamental_justice">fundamental justice</a>&nbsp;(Canada), procedural fairness (Australia), and&nbsp;<a title="Natural justice" href="https://en.wikipedia.org/wiki/Natural_justice">natural justice</a>&nbsp;(other Common law jurisdictions), but the idea of procedural justice can also be applied to nonlegal contexts in which some process is employed to resolve conflict or divide benefits or burdens. Aspects of procedural justice are an area of study in&nbsp;<a title="Social psychology" href="https://en.wikipedia.org/wiki/Social_psychology">social psychology</a>,&nbsp;<a title="Sociology" href="https://en.wikipedia.org/wiki/Sociology">sociology</a>, and&nbsp;<a class="mw-redirect" title="Organizational psychology" href="https://en.wikipedia.org/wiki/Organizational_psychology">organizational psychology</a>.<sup id="cite_ref-1" class="reference"><a href="https://en.wikipedia.org/wiki/Procedural_justice#cite_note-1"><span class="cite-bracket">[</span>1<span class="cite-bracket">]</span></a></sup><sup id="cite_ref-2" class="reference"><a href="https://en.wikipedia.org/wiki/Procedural_justice#cite_note-2"><span class="cite-bracket">[</span>2<span class="cite-bracket">]</span></a></sup></p>
+<p>Procedural justice concerns the fairness (<a title="Equal opportunity" href="https://en.wikipedia.org/wiki/Equal_opportunity">formal equal opportunity</a>) and the&nbsp;<a class="mw-redirect" title="Transparency (humanities)" href="https://en.wikipedia.org/wiki/Transparency_(humanities)">transparency</a>&nbsp;of the processes by which decisions are made, and may be contrasted with&nbsp;<a title="Distributive justice" href="https://en.wikipedia.org/wiki/Distributive_justice">distributive justice</a>&nbsp;(fairness in the distribution of rights and outcomes), and&nbsp;<a title="Retributive justice" href="https://en.wikipedia.org/wiki/Retributive_justice">retributive justice</a>&nbsp;(fairness in the punishment of wrongs). Hearing all parties before a decision is made is one step which would be considered appropriate to be taken in order that a process may then be characterised as procedurally fair. Some theories of procedural justice hold that fair procedure leads to equitable outcomes, even if the requirements of distributive or&nbsp;<a title="Restorative justice" href="https://en.wikipedia.org/wiki/Restorative_justice">restorative justice</a>&nbsp;are not met.<sup id="cite_ref-3" class="reference"><a href="https://en.wikipedia.org/wiki/Procedural_justice#cite_note-3"><span class="cite-bracket">[</span>3<span class="cite-bracket">]</span></a></sup>&nbsp;It has been suggested that this is the outcome of the higher quality interpersonal interactions often found in the procedural justice process, which has shown to be stronger in affecting the perception of fairness during conflict resolution.<sup class="noprint Inline-Template Template-Fact">[<i><a title="Wikipedia:Citation needed" href="https://en.wikipedia.org/wiki/Wikipedia:Citation_needed"><span title="This claim needs references to reliable sources. (June 2015)">citation needed</span></a></i>]</sup></p>
+
+<h4 class="ng-tns-c913613895-19 ng-star-inserted"><a href="https://en.wikipedia.org/wiki/Procedural_justice">Wikipedia (summary)</a></h4>
+
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+
+
+<b>Source:</b> &nbsp; <a href="https://www.quora.com/What-exactly-is-copsplaining">Quora</a> (AI Bot Assistant)
+
+
+<br /><br /><br /><br /><br /><br />
+
+
+
+
+  </div> <!--list-wrap-->
+
+</div><!--example-one-->
+
+</div>
+
+<!--div id="nav_footer" class="nav">
+  <ul id="footer">
+    <li><a href="/">Home</a></li>  
+    <li><a href="/demo/">Demos</a></li>
+    <li><a href="/try">Try CiteIt!</a></li>
+    <li><a href="https://pages.citeit.net/">Blog</a></li>
+    <li><a href="/code/">Code</a></li>  
+    <li><a href="/about/?tab=faq">FAQ</a></li>
+    <li><a href="/about/">About</a></li>
+  </ul>
+</div-->
+
+<div id='citeit_container'><!-- CiteIt-quote-context.js injects data returned from lookup in this hidden div --></div>
+
+<script>
+
+  // Default Base URL to current URL (www.citeit.net or localhost:8080 )
+  citing_url = document.getElementById('citing_url');
+  if(citing_url != null){
+    document.getElementById('citing_url').value = window.location.href;
+  }
+  
+  // Call CiteIt.net plugin on all q-tags and blockquotes:
+  jQuery(document).ready(function(){
+
+      jQuery('q, blockquote').quoteContext();
+
+      // Highlight YouTube Expansion
+      setTimeout(function(){
+        jQuery("span.view_on_youtube").addClass("highlight");
+      }, 1000);
+
+  });
+
+</script>
+
+<!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-D3XYRZGC3T"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-D3XYRZGC3T');
+  </script>
+
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-8064103-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-8064103-1');
+</script>
+
+
+
+
+
+
+  <style type="text/css">
+      .twitter_main {
+        border-radius: 25px;
+        border-width: 2px !important;
+        padding: 15px 15px 25px 16px !important;
+        max-width: 540px;
+        font-size: 110%;
+      }
+
+      .twitter_blockquote {
+        background-color: #F8F3D2;
+        border-radius: 25px;
+        border-width: 2px !important;
+        margin: 0px 15px;
+        padding: 25px;
+        width: 93%;
+        max-width: 540px;
+        margin-top: 20px;
+      }
+      .twitter_blockquote p {
+        width: 100%;
+      }
+  </style>
+
+  </body>
+</html>

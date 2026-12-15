@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>
+      Copsplaining: What is Copsplaining?
+    </title>
+    <meta charset="UTF-8"/>
+    
+    <meta http-equiv="x-ua-compatible" content="ie=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"/>
+    <link rel="stylesheet" href="/style.css?v="  />
+
+    <script src="/assets/js/citeit-main.js"></script>
+    <link rel="shortcut icon" href="assets/images/favicon.png" />
+    <script src="/js/alpine.js?v="></script>
+
+      <!-- CiteIt Javascript Dependencies
+      - jQuery: manipulate Dom: 
+      - query api.CiteIt.net
+      - download JSON to hidden citeit_container div
+      - add arrows and popup links to q tags and blockquotes
+
+  1) jQuery -->
+  <script src="/assets/js/lib/jquery-1.12.4.min.js"></script>
+
+  <!-- 2) jQuery Migrate: Used to migrate jQuery: https://github.com/jquery/jquery-migrate -->
+  <script src="/assets/js/lib/jquery-migrate-1.4.1.min.js"></script>
+
+  <!-- 3) Generate q-tag Popup -->
+  <script src="/assets/wordpress/plugins/CiteIt.net/lib/jquery-ui-1.12.1/jquery-ui.min.js"></script>
+
+  <!-- 4) Calculate JSON Hash values using sha256 library -->
+  <script src='/assets/wordpress/plugins/Citeit.net/lib/forge-sha256/build/forge-sha256.min.js' defer></script>
+
+  <!-- 5) jsVideoUrlParser: Detect Domain: Determine if an Embed code can be use: YouTube, Vimeo, Soundcloud -->
+  <script src='/assets/wordpress/plugins/CiteIt.net/lib/jsVideoUrlParser/dist/jsVideoUrlParser.min.js' defer></script>
+
+  <!--CSS Styles: CiteIt & JQuery Popup Window -->
+  <link rel='stylesheet' id='jQuery-ui'  href='/assets/wordpress/plugins/CiteIt.net/lib/jquery-ui-1.12.1/jquery-ui.min.css' type='text/css' media='all' />
+  <link rel='stylesheet' id='CiteIt-css'  href='/assets/wordpress/plugins/CiteIt.net/css/quote-context-style.css' type='text/css' media='all' />
+  
+  <!-- 6) Main CiteIt Javascript Code: Download JSON & Create Popup windows and Expanding Arrows  -->
+  <script src='/assets/wordpress/plugins/Citeit.net/js/versions/0.4/CiteIt-quote-context.js' defer></script>
+
+  <!-- hide Tiny MCE -->
+  <!--script src="https://cdn.tiny.cloud/1/scnw5ns1yumqe042c4r7c55bwser40g3f4k1h15lq07aqpmq/tinymce/4/tinymce.min.js" referrerpolicy="origin"></script-->
+
+  <!-- Bigfoot footnotes: http://www.bigfootjs.com/ -->
+  <script src="/assets/js/bigfoot/dist/bigfoot.min.js" defer></script>
+  <link rel="stylesheet" href="/assets/js/bigfoot/dist/bigfoot-default.css" />
+
+  <!-- Lazy Load Images -->
+  <script src="/assets/js/lazysizes.min.js" async=""></script>
+
+
+  
+
+  <link rel='stylesheet' id='organictabs-css'  href='/assets/css/organictabs.css' type='text/css' media='all' />
+  <script type="text/javascript" src="/assets/js/OrganicTabs/js/organictabs.jquery.js"></script>
+
+  <style>
+		blockquote {
+		  border-left: 7px solid #ccc;
+		  padding-left: 25px;
+		  margin-left: 40px;
+		  color: #555;
+		  font-style: italic;
+		}   	  
+	  
+    </style>
+
+
+
+  </head>
+  <body>
+    
+    <nav class="bg-white">
+      <div id="building_trust" class="max-w-7xl m-auto flex justify-between items-center">
+        <div class="py-4">
+          <div class="ml-2 sm:ml-0 md:ml-0">
+              <a class="" href="/">
+
+                <div class="flex">
+                  <!--picture>
+                      <source srcset="/assets/images/CiteIt-logo-C.webp" type="image/webp">
+                      <source srcset="/assets/images/CiteIt-logo-C.png" type="image/png">
+                      <img src="/assets/images/CiteIt-logo-C.png" alt="CiteIt logo" width="56" height="56">
+                  </picture-->
+
+
+                </div>
+              </a>
+                  <span class="mt-2 ml-4 text-md font-bold font-header text-gray-900"><a href="/">Copsplaining.org</a></span>
+          </div>
+        </div>
+        <ul class="hidden md:flex justify-between items-center space-x-10 mr-8">
+          
+            <li>
+              <a href="/what-is-copsplaining" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                What is Copsplaining?
+              </a>
+            </li>
+          
+            <li>
+              <a href="/examples" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                Examples
+              </a>
+            </li>
+          
+            <li>
+              <a href="/how-copsplaining-is-harmful" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                How Copsplaining is Harmful
+              </a>
+            </li>
+          
+            <li>
+              <a href="/quota-driven-policing" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                Quota-driven Policing
+              </a>
+            </li>
+          
+            <li>
+              <a href="/a-better-way" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                A Better Way
+              </a>
+            </li>
+          
+            <li>
+              <a href="/about" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                About
+              </a>
+            </li>
+          
+        </ul>
+        <div class="flex md:hidden mr-2 sm:mr-4">
+          <!-- Mobile menu button -->
+          <button id="mobile-menu-btn"
+            class="inline-flex items-center justify-center p-2 rounded-md text-gray-900 hover:text-blue-400 hover:bg-gray-700 focus:outline-none" aria-expanded="false" aria-controls="mobile-menu">
+            <span class="sr-only">Open main menu</span>
+            <!-- Icon when menu is closed (hamburger). Menu open: hidden, Menu closed: visible -->
+            <svg id="menu-icon-closed" class="h-6 w-6"
+              xmlns="http://www.w3.org/2000/svg" style="fill: none; stroke: currentColor;" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <!-- Icon when menu is open (X). Menu open: visible, Menu closed: hidden -->
+            <svg id="menu-icon-open" class="h-6 w-6 hidden"
+              xmlns="http://www.w3.org/2000/svg" style="fill: none; stroke: currentColor;" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="mobile-menu" class="lg:hidden hidden">
+        <div class="pt-2 pb-3 space-y-1">
+        
+
+            <a href="/what-is-copsplaining" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                What is Copsplaining?
+            </a>
+        
+
+            <a href="/examples" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                Examples
+            </a>
+        
+
+            <a href="/how-copsplaining-is-harmful" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                How Copsplaining is Harmful
+            </a>
+        
+
+            <a href="/quota-driven-policing" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                Quota-driven Policing
+            </a>
+        
+
+            <a href="/a-better-way" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                A Better Way
+            </a>
+        
+
+            <a href="/about" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                About
+            </a>
+        
+        </div>
+      </div>
+    </nav>
+    <script>
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-menu');
+      var iconClosed = document.getElementById('menu-icon-closed');
+      var iconOpen = document.getElementById('menu-icon-open');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!expanded));
+        menu.classList.toggle('hidden');
+        iconClosed.classList.toggle('hidden');
+        iconOpen.classList.toggle('hidden');
+      });
+    })();
+    </script>
+
+
+<div id="page_container">
+
+    <main class="mt-4 max-w-7xl px-4 sm:px-6 ">
+    <!--main class="mt-4 mx-auto max-w-7xl px-4 sm:px-6 "-->
+      <div class="lg:grid lg:grid-cols-12 lg:gap-8">
+        <div class="sm:text-center md:max-w-2xl md:mx-auto lg:col-span-6 lg:text-left">
+		  
+		  <h1>
+            <span class="mt-1 block text-4xl tracking-tight font-extrabold sm:text-5xl">
+              <span class="block font-header text-gray-900">How Copsplaining is Harmful</span>
+            </span>
+          </h1>          
+
+        </div>
+      </div>
+    </main>  
+
+<br />
+
+
+
+<h2 class="whitespace-pre-wrap">Q:&nbsp; How does copsplaining affect police relations?</h2>
+
+<br />
+<h2 class="whitespace-pre-wrap">A: <b>Chat GTP's response:</b></h2>
+
+
+
+<article class="text-token-text-primary w-full" dir="auto" data-testid="conversation-turn-186" data-scroll-anchor="false">
+<div class="text-base my-auto mx-auto py-5 [--thread-content-margin:--spacing(4)] @[37rem]:[--thread-content-margin:--spacing(6)] @[70rem]:[--thread-content-margin:--spacing(12)] px-(--thread-content-margin)">
+<div class="[--thread-content-max-width:32rem] @[34rem]:[--thread-content-max-width:40rem] @[64rem]:[--thread-content-max-width:48rem] mx-auto flex max-w-(--thread-content-max-width) flex-1 text-base gap-4 md:gap-5 lg:gap-6 group/turn-messages focus-visible:outline-hidden" tabindex="-1">
+<div class="group/conversation-turn relative flex w-full min-w-0 flex-col agent-turn">
+<div class="relative flex-col gap-1 md:gap-3">
+<div class="flex max-w-full flex-col grow">
+<div class="min-h-8 text-message relative flex w-full flex-col items-end gap-2 text-start break-words whitespace-normal [.text-message+&amp;]:mt-5" dir="auto" data-message-author-role="assistant" data-message-id="2ef15c3f-fea7-4ec2-adf4-3880f938bbef" data-message-model-slug="gpt-4o">
+<div class="flex w-full flex-col gap-1 empty:hidden first:pt-[3px]">
+<div class="markdown prose dark:prose-invert w-full break-words light">
+
+
+<p class="" data-start="0" data-end="188"><strong data-start="0" data-end="16">Copsplaining</strong> &mdash; when police use patronizing, manipulative, or blame-shifting language to control interactions &mdash; has a <strong data-start="121" data-end="145">huge negative impact</strong> on community-police relations. Here&rsquo;s how:</p>
+
+
+
+
+<hr class="" data-start="190" data-end="193">
+<h3 class="" data-start="195" data-end="218">1. <strong data-start="202" data-end="218">Erodes Trust</strong></h3>
+<ul data-start="219" data-end="454">
+<li class="" data-start="219" data-end="361">
+<p class="" data-start="221" data-end="361">When officers talk down to people, dismiss their concerns, or twist reality, it signals that the police are <strong data-start="329" data-end="360">not operating in good faith</strong>.</p>
+</li>
+<li class="" data-start="362" data-end="454">
+<p class="" data-start="364" data-end="454">People learn that asserting their rights will be met with manipulation instead of respect.</p>
+</li>
+</ul>
+<p class="" data-start="456" data-end="601"><em data-start="459" data-end="468">Result:</em> Communities grow suspicious, assume the worst, and are less likely to cooperate with police investigations &mdash; even when crimes occur.</p>
+<hr class="" data-start="603" data-end="606">
+<h3 class="" data-start="608" data-end="648">2. <strong data-start="615" data-end="648">Increases Fear and Resentment</strong></h3>
+<ul data-start="649" data-end="888">
+<li class="" data-start="649" data-end="769">
+<p class="" data-start="651" data-end="769">Gaslighting phrases like &ldquo;Relax&rdquo; or &ldquo;You&rsquo;re making me nervous&rdquo; (when the person is calm) <strong data-start="740" data-end="768">feel emotionally abusive</strong>.</p>
+</li>
+<li class="" data-start="770" data-end="888">
+<p class="" data-start="772" data-end="888">This fosters resentment, fear, and sometimes rage toward police &mdash; especially among already over-policed communities.</p>
+</li>
+</ul>
+<p class="" data-start="890" data-end="984"><em data-start="893" data-end="902">Result:</em> Encounters become more tense by default, even when nothing criminal is happening.</p>
+<hr class="" data-start="986" data-end="989">
+<h3 class="" data-start="991" data-end="1028">3. <strong data-start="998" data-end="1028">Normalizes Abuses of Power</strong></h3>
+<ul data-start="1029" data-end="1284">
+<li class="" data-start="1029" data-end="1180">
+<p class="" data-start="1031" data-end="1180">When officers constantly shift blame (&ldquo;You brought this on yourself&rdquo;) or deflect accountability (&ldquo;Standard procedure&rdquo;), it <strong data-start="1154" data-end="1179">normalizes misconduct</strong>.</p>
+</li>
+<li class="" data-start="1181" data-end="1284">
+<p class="" data-start="1183" data-end="1284">Citizens begin to expect mistreatment as &ldquo;just how it is,&rdquo; which <strong data-start="1248" data-end="1283">lowers reporting of real abuses</strong>.</p>
+</li>
+</ul>
+<p class="" data-start="1286" data-end="1387"><em data-start="1289" data-end="1298">Result:</em> Bad officers stay protected, good officers are undermined, and systemic problems deepen.</p>
+<hr class="" data-start="1389" data-end="1392">
+<h3 class="" data-start="1394" data-end="1436">4. <strong data-start="1401" data-end="1436">Discourages Legitimate Dialogue</strong></h3>
+<ul data-start="1437" data-end="1669">
+<li class="" data-start="1437" data-end="1570">
+<p class="" data-start="1439" data-end="1570">Phrases like &ldquo;I don&rsquo;t want to argue&rdquo; or &ldquo;This isn&rsquo;t roadside court&rdquo; <strong data-start="1507" data-end="1541">shut down legitimate questions</strong> about rights and lawfulness.</p>
+</li>
+<li class="" data-start="1571" data-end="1669">
+<p class="" data-start="1573" data-end="1669">When police discourage even polite questioning, it teaches people <strong data-start="1639" data-end="1668">their voices don&rsquo;t matter</strong>.</p>
+</li>
+</ul>
+<p class="" data-start="1671" data-end="1759"><em data-start="1674" data-end="1683">Result:</em> Frustration builds under the surface, leading to explosive conflicts later.</p>
+<hr class="" data-start="1761" data-end="1764">
+<h3 class="" data-start="1766" data-end="1805">5. <strong data-start="1773" data-end="1805">Undermines Police Legitimacy</strong></h3>
+<ul data-start="1806" data-end="2040">
+<li class="" data-start="1806" data-end="1891">
+<p class="" data-start="1808" data-end="1891">Copsplaining focuses on controlling <em data-start="1844" data-end="1849">how</em> things look, not <em data-start="1867" data-end="1890">doing the right thing</em>.</p>
+</li>
+<li class="" data-start="1892" data-end="2040">
+<p class="" data-start="1894" data-end="2040">People can tell when they&rsquo;re being manipulated &mdash; even if the officer stays &ldquo;polite&rdquo; &mdash; and it makes police authority seem <strong data-start="2015" data-end="2039">phony and undeserved</strong>.</p>
+</li>
+</ul>
+<p class="" data-start="2042" data-end="2139"><em data-start="2045" data-end="2054">Result:</em> More people view law enforcement as an occupying force, not as community protection.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+<br /><br /><br /><br /><br /><br />
+
+
+
+
+  </div> <!--list-wrap-->
+
+</div><!--example-one-->
+
+</div>
+
+<!--div id="nav_footer" class="nav">
+  <ul id="footer">
+    <li><a href="/">Home</a></li>  
+    <li><a href="/demo/">Demos</a></li>
+    <li><a href="/try">Try CiteIt!</a></li>
+    <li><a href="https://pages.citeit.net/">Blog</a></li>
+    <li><a href="/code/">Code</a></li>  
+    <li><a href="/about/?tab=faq">FAQ</a></li>
+    <li><a href="/about/">About</a></li>
+  </ul>
+</div-->
+
+<div id='citeit_container'><!-- CiteIt-quote-context.js injects data returned from lookup in this hidden div --></div>
+
+<script>
+
+  // Default Base URL to current URL (www.citeit.net or localhost:8080 )
+  citing_url = document.getElementById('citing_url');
+  if(citing_url != null){
+    document.getElementById('citing_url').value = window.location.href;
+  }
+  
+  // Call CiteIt.net plugin on all q-tags and blockquotes:
+  jQuery(document).ready(function(){
+
+      jQuery('q, blockquote').quoteContext();
+
+      // Highlight YouTube Expansion
+      setTimeout(function(){
+        jQuery("span.view_on_youtube").addClass("highlight");
+      }, 1000);
+
+  });
+
+</script>
+
+<!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-D3XYRZGC3T"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-D3XYRZGC3T');
+  </script>
+
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-8064103-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-8064103-1');
+</script>
+
+
+
+
+
+
+  <style type="text/css">
+      .twitter_main {
+        border-radius: 25px;
+        border-width: 2px !important;
+        padding: 15px 15px 25px 16px !important;
+        max-width: 540px;
+        font-size: 110%;
+      }
+
+      .twitter_blockquote {
+        background-color: #F8F3D2;
+        border-radius: 25px;
+        border-width: 2px !important;
+        margin: 0px 15px;
+        padding: 25px;
+        width: 93%;
+        max-width: 540px;
+        margin-top: 20px;
+      }
+      .twitter_blockquote p {
+        width: 100%;
+      }
+  </style>
+
+  </body>
+</html>
