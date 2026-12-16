@@ -11,11 +11,12 @@
     "clean-css-cli": "^4.0.12",
     "html-minifier": "^5.5.3",
     "playwright": "^1.51.1",
-    "postcss": "^8.4.4",
+    "postcss": "^8.5.35",
     "postcss-cli": "^8.3.1",
     "tailwindcss": "^4.3.5"
   },
   "dependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "filesize": "^8.0.7",
     "luxon": "^2.5.2"
   },
