@@ -16,6 +16,7 @@
     "tailwindcss": "^4.3.5"
   },
   "dependencies": {
+    "filesize": "^8.0.7",
     "luxon": "^2.5.2"
   },
   "engines": {
