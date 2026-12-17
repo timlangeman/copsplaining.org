@@ -1,26 +1,26 @@
 {
   "scripts": {
     "start": "eleventy --serve & postcss styles/tailwind.css --o _tmp/style.css --watch",
-    "build": "ELEVENTY_PRODUCTION=true eleventy && NODE_ENV=production postcss styles/tailwind.css --o _site/style.css && cleancss _site/style.css -o _site/style.css"
+    "build": "ELEVENTY_PRODUCTION=true eleventy && NODE_ENV=production postcss styles/tailwind.css --o _site/style.css --use @tailwindcss/postcss --use autoprefixer --use cssnano"
   },
   "devDependencies": {
     "@11ty/eleventy": "^3.1.8",
     "@playwright/test": "^1.51.1",
     "alpinejs": "^2.8.2",
     "autoprefixer": "^10.4.0",
-    "clean-css-cli": "^4.0.12",
+    "cssnano": "^10.1.1",
     "html-minifier": "^5.5.3",
     "playwright": "^1.51.1",
     "postcss": "^8.5.35",
-    "postcss-cli": "^8.3.1",
+    "postcss-cli": "^12.0.0",
     "tailwindcss": "^4.3.5"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.5",
-    "filesize": "^8.0.7",
-    "luxon": "^2.5.2"
+    "filesize": "^11.0.36",
+    "luxon": "^3.7.2"
   },
   "engines": {
-    "node": "18"
+    "node": ">=26.15.0 <27"
   }
 }
