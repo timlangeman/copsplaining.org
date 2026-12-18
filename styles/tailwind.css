@@ -1,5 +1,10 @@
-@tailwind base;
+@import "tailwindcss";
 
+@media (min-width: 48rem) {
+  html {
+    scrollbar-gutter: stable;
+  }
+}
 
 @font-face {
   font-family: "Open Sans";
@@ -364,9 +369,6 @@ div#submission-results.visible {
 div#loading.visible, div#submission-results.visible {
   visibility: visible;
   /* display: visible;*/
-}
-.hidden {
-  display: none;
 }
 p#citeit-description {
   text-align: left;
@@ -812,9 +814,6 @@ a.anchor {
     }
 
 }
-
-@tailwind components;
-@tailwind utilities;
 
 @layer utilities {
   .change {
