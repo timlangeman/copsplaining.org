@@ -336,6 +336,46 @@ New York City turned <a href="https://en.wikipedia.org/wiki/Jack_Maple">Jack Map
 
 
   <style type="text/css">
+      
+      div.title{
+          background-color: #ddd;
+          width: 100%;
+
+      }
+      ol > li > div.title::after {
+          content: "";
+          display: block;
+          clear: both;
+      }
+      @media (min-width: 1280px) {
+          ol > li > div.title {
+              white-space: nowrap;
+              font-size: 0.95em;
+          }
+          ol > li > div.title br:not(.clear) {
+              display: none;
+          }
+      }
+      span.title {
+          padding-right: 20x;
+      }
+      .video_list {
+        padding-left: 25px;
+        font-weight: 0;
+      }
+      .video_icon {
+        float: left !important;
+        padding-right: 15px;
+      }
+
+      br.clear {
+        clear: right;
+      }
+
+      .label-translation, .label-subtext, .label-impact, .label-long-term, .label-comment, .label-response {
+        font-weight: 600;
+      }
+
       .twitter_main {
         border-radius: 25px;
         border-width: 2px !important;
