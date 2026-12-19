@@ -1,0 +1,157 @@
+<p>A javascript parser to extract information like provider, id, channel, start time from media urls.</p>
+<h1>Supported providers</h1>
+<ul>
+<li><a href="https://www.youtube.com/">YouTube</a></li>
+<li><a href="https://vimeo.com/">Vimeo</a></li>
+<li><a href="https://www.twitch.tv/">Twitch</a></li>
+<li><a href="https://www.dailymotion.com">Dailymotion</a></li>
+<li><a href="https://www.mycanal.fr/">Canal+</a></li>
+<li><a href="https://www.youku.com/">Youku</a></li>
+<li><a href="https://coub.com/">Coub</a></li>
+<li><a href="https://wistia.com/">Wistia</a></li>
+<li><a href="https://soundcloud.com/">SoundCloud</a></li>
+<li><a href="https://www.teachertube.com">TeacherTube</a></li>
+<li><a href="https://www.ted.com">Ted</a></li>
+<li><a href="https://www.tiktok.com">Tiktok</a></li>
+<li><a href="https://www.facebook.com/">Facebook</a></li>
+<li><a href="https://www.loom.com/">Loom</a></li>
+<li><a href="https://allocine.fr/">Allociné</a></li>
+</ul>
+<h1>Building Locally</h1>
+<pre><code>npm install
+npm run lint
+npm run test
+npm run build
+</code></pre>
+<h1>npm</h1>
+<pre><code>npm install js-video-url-parser
+</code></pre>
+<h1>bower</h1>
+<pre><code class="language-shell">bower install js-video-url-parser
+</code></pre>
+<h1>Usage</h1>
+<h2>ES2015+ / Webpack</h2>
+<pre><code>// All plugins
+import urlParser from &quot;js-video-url-parser&quot;;
+
+// Choose individual plugins
+import urlParser from &quot;js-video-url-parser/lib/base&quot;;
+import &quot;js-video-url-parser/lib/provider/canalplus&quot;;
+import &quot;js-video-url-parser/lib/provider/coub&quot;;
+import &quot;js-video-url-parser/lib/provider/dailymotion&quot;;
+import &quot;js-video-url-parser/lib/provider/twitch&quot;;
+import &quot;js-video-url-parser/lib/provider/vimeo&quot;;
+import &quot;js-video-url-parser/lib/provider/wistia&quot;;
+import &quot;js-video-url-parser/lib/provider/youku&quot;;
+import &quot;js-video-url-parser/lib/provider/youtube&quot;;
+import &quot;js-video-url-parser/lib/provider/teachertube&quot;;
+import &quot;js-video-url-parser/lib/provider/ted&quot;;
+import &quot;js-video-url-parser/lib/provider/tiktok&quot;;
+import &quot;js-video-url-parser/lib/provider/loom&quot;;
+import &quot;js-video-url-parser/lib/provider/facebook&quot;;
+import &quot;js-video-url-parser/lib/provider/allocine&quot;;
+</code></pre>
+<h2>Parsing</h2>
+<p>Parsing a url will return a videoInfo object with all the information</p>
+<pre><code class="language-javascript">&gt; urlParser.parse('http://www.youtube.com/watch?v=HRb7B9fPhfA')
+{
+  mediaType: 'video',
+  id: 'HRb7B9fPhfA',
+  provider: 'youtube'
+}
+
+&gt; urlParser.parse('https://vimeo.com/97276391')
+{
+  mediaType: 'video',
+  id: '97276391',
+  provider: 'vimeo'
+}
+</code></pre>
+<p>Any url parameters expect for ids will be saved in the params object. Some
+providers have special parameters for example the start parameter which dictates
+at how many seconds the video starts. Special parameters can be found in the
+different descriptions for the providers.</p>
+<pre><code class="language-javascript">&gt; urlParser.parse('https://www.youtube.com/watch?v=6xLcSTDeB7A&amp;index=25&amp;list=PL46F0A159EC02DF82&amp;t=1m40')
+{
+  provider: 'youtube',
+  id: 'yQaAGmHNn9s',
+  list: 'PL46F0A159EC02DF82',
+  mediaType: 'video',
+  params: {
+    start: 100,
+    index: '25'
+  }
+}
+</code></pre>
+<p>Parsing an incorrect url or trying to create one with an invalid object will return undefined</p>
+<pre><code class="language-javascript">&gt; urlParser.parse('https://www.youuutube.com/watch?v=97276391')
+&gt; urlParser.create({ videoInfo: { provider: 'youtube' })
+undefined
+</code></pre>
+<h2>Url Creation</h2>
+<p>The videoInfo objects can be turned back into urls with the <code>.create</code> function.
+The required parameter for this is the videoInfo object itself. Optional ones are
+the format of the url and the url parameters that should be added. Each provider
+has it's own default format.</p>
+<pre><code class="language-javascript">&gt; urlParser.create({
+    videoInfo: {
+      provider: 'youtube',
+      id: 'HRb7B9fPhfA',
+      mediaType: 'video'
+    },
+    format: 'long',
+    params: {
+      foo: 'bar'
+    }
+  })
+'https://www.youtube.com/watch?foo=bar&amp;v=HRb7B9fPhfA'
+</code></pre>
+<p>Parsing and creating can also be chained together to clean up an url for example.
+If you still want to reuse the generated parameters object you can use the keyword
+<code>'internal'</code> as params.</p>
+<pre><code class="language-javascript">&gt; urlParser.create({
+  videoInfo: urlParser.parse('https://youtube.com/watch?foo=bar&amp;v=HRb7B9fPhfA')
+})
+'https://www.youtube.com/watch?v=HRb7B9fPhfA'
+
+&gt; urlParser.create({
+  videoInfo: urlParser.parse('https://youtube.com/watch?foo=bar&amp;v=HRb7B9fPhfA'),
+  params: 'internal'
+})
+'https://www.youtube.com/watch?foo=bar&amp;v=HRb7B9fPhfA'
+</code></pre>
+<h2>Typescript</h2>
+<pre><code class="language-typescript">// All plugins
+import urlParser, { YouTubeParseResult } from 'js-video-url-parser';
+const info = urlParser.parse('http://www.youtube.com/watch?v=HRb7B9fPhfA') as YouTubeParseResult;
+
+// Choose individual plugins
+import urlParser from 'js-video-url-parser/lib/base';
+import { YouTubeParseResult } from 'js-video-url-parser/lib/provider/youtube';
+
+const info = urlParser.parse('http://www.youtube.com/watch?v=HRb7B9fPhfA') as YouTubeParseResult;
+
+// Parse results can be undefined
+const id = info?.id;
+</code></pre>
+<h2>Adding a provider</h2>
+<p>Add a new file in the <code>lib/provider/</code> directory with the template found <a href="lib/provider/template.js">here</a> and also add it to <a href="lib/index.js">index.js</a>.
+<br>
+Add some tests in <code>lib/provider/</code> with the template found
+<a href="lib/provider/template.test.js">here</a>.</p>
+<p>Run <code>npm run test</code> to create the parser and test your plugin.</p>
+<h2>Provider information and examples</h2>
+<ul>
+<li><a href="https://github.com/Zod-/jsVideoUrlParser/wiki/YouTube">YouTube</a></li>
+<li><a href="https://github.com/Zod-/jsVideoUrlParser/wiki/Vimeo">Vimeo</a></li>
+<li><a href="https://github.com/Zod-/jsVideoUrlParser/wiki/Twitch">Twitch</a></li>
+<li><a href="https://github.com/Zod-/jsVideoUrlParser/wiki/Dailymotion">Dailymotion</a></li>
+<li><a href="https://github.com/Zod-/jsVideoUrlParser/wiki/Canal-">Canal+</a></li>
+<li><a href="https://github.com/Zod-/jsVideoUrlParser/wiki/Youku">Youku</a></li>
+<li><a href="https://github.com/Zod-/jsVideoUrlParser/wiki/Coub">Coub</a></li>
+<li><a href="https://github.com/Zod-/jsVideoUrlParser/wiki/Wistia">Wistia</a></li>
+<li><a href="https://github.com/Zod-/jsVideoUrlParser/wiki/SoundCloud">SoundCloud</a></li>
+<li><a href="https://github.com/Zod-/jsVideoUrlParser/wiki/TeacherTube">TeacherTube</a></li>
+</ul>
+<h1>License</h1>
+<p><a href="https://github.com/Zod-/jsVideoUrlParser/blob/master/LICENSE">MIT</a></p>

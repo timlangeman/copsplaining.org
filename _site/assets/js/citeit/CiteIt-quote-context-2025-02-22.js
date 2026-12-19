@@ -1074,7 +1074,7 @@ function onPlayerError(e) {
    
                              youtube_icon = " <a title='View Context: Video @ " + seconds_to_minutes(embed_ui.start_time) + "'><img class='youtube-icon' " +
                                   "onclick='return expandPopup(this ,\"" + q_id + "\")' " +
-                                  "src='https://pages.citeit.net/wp-content/plugins/CiteIt.net/img/youtube_logo_mini.png' width='40' height='27' " +
+                                  "src='/assets/images/youtube_icon.png' width='40' height='27' " +
                                   " /></a>";
    
                              jQuery("a#link_" + json.sha256).append(youtube_icon);
@@ -1139,7 +1139,7 @@ function onPlayerError(e) {
    
    
                            if (media_type == 'video'){
-                               var youtube_icon = "<a href='" + "#context_up_" + json.sha256 + "' onclick='toggleBlockquote(`quote_arrow_up`,`quote_before_" + json.sha256 + "`);'><img class='youtube-icon' src='https://pages.citeit.net/wp-content/plugins/CiteIt.net/img/youtube_logo_mini.png' width='40' height='27' /></a>";
+                               var youtube_icon = "<a href='" + "#context_up_" + json.sha256 + "' onclick='toggleBlockquote(`quote_arrow_up`,`quote_before_" + json.sha256 + "`);'><img class='youtube-icon' src='/assets/images/youtube_icon.png' width='40' height='27' /></a>";
                                var div_anchor_id = "quote_arrow_up_" + json.sha256;
                                var view_label = "<a href='" + "#context_up_" + json.sha256 + "' onclick='toggleBlockquote(`quote_arrow_up`,`quote_before_" + json.sha256 + "`);'> View Context: Video @ " + seconds_to_minutes(embed_ui.start_time) + "</a>";
                                var youtube_label = youtube_icon + " <span class='highlight'>&larr;" + view_label + " </span><br />";

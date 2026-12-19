@@ -331,7 +331,7 @@ jQuery.fn.quoteContext = function() {
 								if (!(json.sha256 == undefined)){								
 									youtube_icon = " <a title='View Context: Video @ " + seconds_to_minutes(embed_ui.start_time) + "'><img class='youtube-icon' " +
 									"onclick='return expandPopup(this ,\"" + q_id + "\")' " +
-									"src='https://pages.citeit.net/wp-content/plugins/CiteIt.net/img/youtube_logo_mini.png' width='40' height='27' " +
+									"src='/assets/images/youtube_icon.png' width='40' height='27' " +
 									" /></a>";
                           	  jQuery("a#link_" + json.sha256).append(youtube_icon);
  								}
