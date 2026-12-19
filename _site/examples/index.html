@@ -1091,6 +1091,181 @@ Citizens feel that any encounter could spiral, no matter how careful they are. <
 </script>
 
 
+<dialog id="youtube-video-modal" class="youtube-video-modal" aria-labelledby="youtube-video-modal-title">
+  <div class="youtube-video-modal__surface">
+    <h2 id="youtube-video-modal-title" class="youtube-video-modal__title">YouTube video</h2>
+    <button class="youtube-video-modal__close" type="button" aria-label="Close video">Close</button>
+    <div class="youtube-video-modal__frame">
+      <iframe
+        title="YouTube video"
+        allow="autoplay; encrypted-media; picture-in-picture"
+        allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .youtube-video-modal {
+    width: min(90vw, 960px);
+    max-width: 90vw;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    color: #fff;
+    background: transparent;
+  }
+
+  .youtube-video-modal::backdrop {
+    background: rgb(0 0 0 / 80%);
+  }
+
+  .youtube-video-modal__surface {
+    position: relative;
+    background: #000;
+  }
+
+  .youtube-video-modal__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  .youtube-video-modal__close {
+    position: absolute;
+    z-index: 1;
+    top: 0.5rem;
+    right: 0.5rem;
+    border: 0;
+    border-radius: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    color: #fff;
+    background: rgb(0 0 0 / 75%);
+    cursor: pointer;
+  }
+
+  .youtube-video-modal__frame {
+    aspect-ratio: 16 / 9;
+  }
+
+  .youtube-video-modal__frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>
+
+<script>
+  (function () {
+    var dialog = document.getElementById('youtube-video-modal');
+    var player = dialog.querySelector('iframe');
+    var closeButton = dialog.querySelector('.youtube-video-modal__close');
+
+    function parseStartTime(value) {
+      if (!value) return null;
+      if (/^\d+$/.test(value)) return Number(value);
+
+      var clockParts = value.split(':');
+      if (clockParts.length > 1 && clockParts.every(function (part) { return /^\d+$/.test(part); })) {
+        return clockParts.reduce(function (seconds, part) {
+          return seconds * 60 + Number(part);
+        }, 0);
+      }
+
+      var totalSeconds = 0;
+      var parsed = '';
+      var match;
+      var units = /(\d+)(h|m|s)/gi;
+      while ((match = units.exec(value))) {
+        parsed += match[0];
+        var amount = Number(match[1]);
+        if (match[2].toLowerCase() === 'h') totalSeconds += amount * 3600;
+        if (match[2].toLowerCase() === 'm') totalSeconds += amount * 60;
+        if (match[2].toLowerCase() === 's') totalSeconds += amount;
+      }
+
+      return parsed.toLowerCase() === value.toLowerCase() ? totalSeconds : null;
+    }
+
+    function getVideo(url) {
+      var hostname = url.hostname.toLowerCase();
+      var isYouTube = hostname === 'youtu.be' ||
+        hostname === 'youtube.com' ||
+        hostname === 'youtube-nocookie.com' ||
+        hostname.endsWith('.youtube-nocookie.com') ||
+        hostname.endsWith('.youtube.com');
+      if (!isYouTube) return null;
+
+      var pathParts = url.pathname.split('/').filter(Boolean);
+      var videoId;
+      if (hostname === 'youtu.be') {
+        videoId = pathParts[0];
+      } else if (url.pathname.replace(/\/$/, '') === '/watch') {
+        videoId = url.searchParams.get('v');
+      } else if (/^\/(embed|live|shorts)\/[^/]+/.test(url.pathname)) {
+        videoId = pathParts[1];
+      }
+      if (!videoId) return null;
+
+      return {
+        id: videoId,
+        start: parseStartTime(url.searchParams.get('t') || url.searchParams.get('start')),
+        list: url.searchParams.get('list'),
+        index: url.searchParams.get('index')
+      };
+    }
+
+    document.addEventListener('click', function (event) {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (!(event.target instanceof Element) || typeof dialog.showModal !== 'function') return;
+
+      var link = event.target.closest('a[href]');
+      if (!link || link.hasAttribute('download')) return;
+
+      var video = getVideo(new URL(link.href));
+      if (!video) return;
+
+      var embedUrl = new URL('https://www.youtube-nocookie.com/embed/' + encodeURIComponent(video.id));
+      embedUrl.searchParams.set('autoplay', '1');
+      embedUrl.searchParams.set('playsinline', '1');
+      if (video.start !== null) embedUrl.searchParams.set('start', String(video.start));
+      if (video.list) embedUrl.searchParams.set('list', video.list);
+      if (video.index) embedUrl.searchParams.set('index', video.index);
+
+      event.preventDefault();
+      player.src = embedUrl.toString();
+      if (!dialog.open) {
+        dialog.showModal();
+        closeButton.focus();
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && dialog.open) {
+        event.preventDefault();
+        dialog.close();
+      }
+    }, true);
+
+    closeButton.addEventListener('click', function () {
+      dialog.close();
+    });
+
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog) dialog.close();
+    });
+
+    dialog.addEventListener('close', function () {
+      player.removeAttribute('src');
+    });
+  })();
+</script>
 
 
 
