@@ -1,0 +1,384 @@
+What questions do you have about the following prompt:
+
+For each of the 127 Copsplaining phrases below, search the video transcripts in app/downloads/transcripts, do a fuzzy match of the phrases against the transcripts, and return the YouTube URL for the top 15 best textual matches.  Include in the query string the YouTube URL start time position, starting up to 30 seconds before the corresponding copsplaining phrase.
+
+Grouped line items should be split into separate search queries.  Groups that match more text should be ranked higher.
+Parenthetical stage directions should be excluded
+The match should catch phrases that are split across multiple lines.
+
+------------------------------------------------------------------------------------------------------------------------------------
+
+Write a Python script using the Elasticsearch stack that searches local transcript files in app/downloads/transcripts, extracts YouTube URLs with timestamps, and outputs the top 20 matches to a CSV copsplaining-results.csv:
+
+For each of the globally de-duplicated 127 Copsplaining phrases below, search the video transcripts in app/downloads/transcripts, 
+do a fuzzy match of the phrase against the transcripts and return the YouTube URL, 
+positioned starting up to 30 seconds before the phrase, for the top 30 best textual matches.
+
+Grouped line items should be split into separate search queries.  Groups that match more text should be ranked higher.
+Parenthetical stage directions should be excluded
+The match should catch phrases that are split across multiple lines.
+
+------------------------------------------------------------------------------------------------------------------------------------
+
+What questions do you have about the following prompt:
+
+For each of the 127 Copsplaining phrases in copsplaining-phrases.txt:
+Locate the matching phrase in copsplaining_examples.html
+If the matching phrase doesn't already have a linked icon, insert a linked icon to the first ranked matching YouTube URL in copsplaining results.csv
+Then create a listing  of up to 30 linked numbers, separated by the "|" pipe symbol, linking the YouTube URL and tooltip for the ranked match found in the matching phrases in copsplaining-results.csv
+  - The YouTube URL should contain the video_id and timestamp in seconds.
+  - Set the link tooltip to "{YouTube Channel}:"{video_title}".
+  - The new links should behave like the existing ones
+
+------------------------------------------------------------------------------------------------------------------------------------
+
+What questions do you have about the following prompt:
+
+Are you able to locate the numbered a.video links for each phrase in ol#phrases li ?
+If so, rank these links according to how well they match the definition listed in span.translation, span.subtext, and span.long-term-damage.  Then output the proposed numbered links.
+
+
+Write a Python script to:
+
+For each of the ol#phrases li in header.njk, analyze the transcripts for the numbered a.video links and rank each video according to those whose video transcript contains police dialogue that most closely matches the span.title phrase and that fits the definition listed in span.translation, span.subtext, and span.long-term-damage. Do not include videos in which the span.title phrase is only found in transcript dialogue from the public or narrator.
+
+For those phrases that match closely, reorder and display a list with sequential numbers for each of these high-ranking videos.  Do not display numbered links for those videos that do not fit the definition closely.
+
+If no video transcripts match well, search YouTube for the 5 highest-ranking police videos which match the definition of the li list phrase, span.translation, span.subtext, and span.long-term-damage.  Rank the videos according to those whose video transcripts contain police dialogue that most closely matches the span.title phrase and that fits the definition listed in span.translation, span.subtext, and span.long-term-damage. Do not include videos in which the span.title phrase is only found in dialogue from the public or a narrator.
+
+Link each a.video video_icon to the highest-ranking video for each phrase.
+
+The video transcripts should contain the exact phrase match and not be said by a likely civilian or narrator.
+
+-------------------------------------------------------------------------------------------------------
+
+read -s "YOUTUBE_API_KEY?Paste your Google API Key:"
+echo
+export YOUTUBE_API_KEY
+
+read -s "YOUTUBE_TRANSCRIPTOR_KEY?Paste your YouTube Transcriptor Key:"
+echo
+export YOUTUBE_TRANSCRIPTOR_KEY
+
+./.venv/bin/python scripts/rank_phrase_videos.py
+
+
+read -s "YOUTUBE_API_KEY?Paste your Google API Key:"   AIzaSyCyKOvM7KGlDX6zg1qC5_8ohD7HlTITBoY"
+read -s "YOUTUBE_TRANSCRIPTOR_KEY:0c43e65254msh636f97e8b023862p1842f2jsn29ffb788a007"
+
+-------------------------------------------------------------------------------------------------------
+
+
+Where should the "transcripts" that contains transcripts for the numbered video links be saved in "copsplaining.org"?
+
+
+Please change the path to "transcripts" so that it points to "copsplaining.org/assets/transcripts"
+
+
+What questions do you have about the following prompt:
+
+
+Why does in "phrase-video-review.html" 'Proposed numbered link" says: "No numbered links proposed."
+
+I expect the script to lookup the transcripts in "copsplaining.org/assets/transcripts" for each numbered video in header.njk and output a ranked numbered list.
+
+
+I expect some matches because these numbered links are the result of earlier, less strict transcript matches.  This script is simply performing and ranking a stricter match.  Is it possible to rank the matches less strictly, but using these factors in the ranking process?
+
+
+-------------------------------------------------------------------------------------------------------
+
+
+The key is not configured: the script can’t find a non-empty YOUTUBE_API_KEY in your environment or .env. The .env file is already git-ignored and owner-only.
+
+Create a key in Google Cloud Console: select or create a project, enable YouTube Data API v3, then go to APIs & Services → Credentials → Create credentials → API key. Restrict the key to YouTube Data API v3.
+
+If you have the key, add it to .env without pasting it into chat or shell history:
+
+
+The script will then load it from .env. I checked only whether the key was present; I did not send it to Google to test its validity.
+
+
+------------------------------------------------------------------------------------------------------------------------------------
+
+Create YouTube Data API key
+
+How should I fix the syntax to set my YouTube API key?
+
+read -s "YOUTUBE_API_KEY?Paste your Google API key: "
+echo
+export YOUTUBE_API_KEY
+./.venv/bin/python scripts/rank_phrase_videos.py
+
+
+
+
+127 Copsplaining Phrases
+
+A. Control and Compliance (37 phrases)
+
+“I don’t want to argue.”
+
+“Stop resisting” (when you are not resisting)
+
+“We’re not going to talk over each other“.
+
+Where did you get your law degree?”
+
+“Stop getting smart with me“
+
+We don’t want to hurt you.
+
+“I’m not going to play that game“
+
+“We’ll figure it out at the station.”
+
+“We don’t know who we’re dealing with“
+
+“How do I know you’re not a terrorist?”
+
+“If you don’t comply, that’s obstruction.”
+
+You’re impeding our investigation.
+
+“For my safety and yours…”
+
+“Wanna go that route?”
+
+“Stop tensing up.”
+
+Why are you being so defensive and argumentative?
+
+It’s a little weird.
+
+“If you’ve got nothing to hide, you’ve got nothing to worry about.”
+
+“Sir, could you do me one favor?”
+
+“We can do this the easy way or the hard way.”
+
+“You have to get out of the vehicle.”
+
+“Let’s keep this simple.”
+
+“Let’s not turn this into something bigger.”
+
+“You don’t get to make the rules out here.”
+
+“Can you step over there?”
+
+“Are you sure you want to do this?”
+
+“Nobody wants to go to jail today.”
+
+“You’re not listening to me.”
+
+Just listen, let me talk.
+
+“Do I look like I’m joking?”
+
+“That attitude’s not helping.”
+
+“You’re not helping your case.”
+
+“This one’s going to need to be done”
+
+“I’m giving you a lawful order.”
+
+“Here’s the thing”
+
+“This isn’t roadside court”
+
+“I’m not saying you are.”
+
+B. Blame Shifting & Gaslighting (37 phrases)
+
+“Relax”, “Calm down”, “You don’t have to shout
+
+“You’re being paranoid.”
+
+Are you trying to be difficult?
+
+“This is just standard procedure.”
+
+“You brought this on yourself.”
+
+“You’re lucky I’m the one who stopped you.”
+
+“We’re not here to hassle anyone.”
+
+“I don’t know what you’re so upset about.”
+
+“You’re making me nervous.”
+
+“You’re making this harder than it needs to be.”
+
+“Don’t make me do something you’ll regret.”
+
+“I’m not the bad guy here.”
+
+“You’re talking yourself into a charge.”
+
+“I’m just trying to help you out.”
+
+“This could’ve gone a lot differently.”
+
+“Well, you matched the description.”
+
+Are you feeling alright?
+
+“We’re done here.”
+
+“Let’s be reasonable here.”
+
+“I’ve got better things to do.”
+
+“You need to understand how this looks.”
+
+Are you trying to be difficult?
+
+Why are you being so defensive and argumentative?
+
+Your behavior was erratic, aggressive and confrontational.
+
+“You’re not in trouble—yet.”
+
+“That’s not how this works.”
+
+“Let me stop you right there.”
+
+“Just doing my job.”
+
+“It’s not personal.”
+
+“We’re just trying to get everyone home safe.”
+
+“Let’s not go there.”
+
+“I don’t want to have to do this.”
+
+“I’m trying to be cool with you.”
+
+“We’re past that now.”
+
+“Just trying to deescalate.”
+
+“We don’t make the laws, we just enforce them.”
+
+“Nobody wants to go to jail today.”
+
+C. Pretext & Casual Interrogation (25 phrases)
+
+“We got a call.”
+
+“Seeing if you’re OK.”
+
+Do you need any help?
+
+Do you need anything from us?
+
+“What’s going on here?”
+
+“Can I talk to you for a second?”
+
+“Do you mind if I ask you a few questions?”
+
+“We’re just out here making sure everything’s okay.”
+
+“We’re just trying to figure out what’s going on.”
+
+“We got some calls about suspicious activity.”
+
+“Have you been drinking tonight?”
+
+“Mind if I take a quick look?”
+
+“We just want to talk.”
+
+“This is just a consensual encounter.”
+
+“We’re just having a conversation.”
+
+“Do you have anything on you I should know about?”
+
+“Is there a reason you’re acting nervous?”
+
+Why are you shaking so much.
+
+“Do you know why I stopped you?”
+
+“We’re just having a conversation.”
+
+“You don’t mind if I check real quick, do you?”
+
+“I didn’t say you committed a crime.”
+
+“We’re just curious.”
+
+“You got anything illegal on you?”
+
+“Is there a reason you don’t want to talk to us?”
+
+D. Search Justifications (7 phrases)
+
+“I smell an odor of marijuana.”
+
+“I’m going to run the plate anyway.”
+
+“We just want to make sure everything checks out.”
+
+“It appeared suspicious.”
+
+The question is what are you doing out here?
+
+“We need to secure the area first.”
+
+“I can’t unsee what I saw.”
+
+E. ID Requests & Personal Info Fishing (11 phrases)
+
+“I just want to know who you are.”
+
+“Let us ID you so you can be on your way.”
+
+“By law you must ID.”
+
+I’ll explain why I stopped you after you give me your ID.
+
+“Where are you currently staying now?”
+
+“Is this your current address?”
+
+“How do I know you’re not wanted?”
+
+“What’s your date of birth?”
+
+“Where are you coming from?”
+
+“I need to ID you because you’re in a high-crime area.”
+
+“Is this your car?”
+
+F. Detention / Arrest (6 phrases)
+
+“You’re detained until we figure out what’s going on.”
+
+“You’re being detained for officer safety.”
+
+“You’re not under arrest, you’re just being detained.”
+
+“Sir, you’re under investigative detention, can you just provide ID?”
+
+“You’re not in handcuffs, are you?”
+
+“We’ll figure it out at the station.”
+
+G. Narrative Control & Deflection (4 phrases)
+
+“Everything’s being recorded.”
+
+“We’re past that now.”
+
+“At the end of the day …”
+
+It will all be in the report”

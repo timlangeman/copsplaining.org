@@ -13,6 +13,8 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+.cache/phrase-video-review/
+/assets/transcripts/
 
 
 # mkdocs documentation
@@ -34,3 +36,7 @@ venv.bak/
 .cursorignore
 .cursorindexingignore
 .DS_Store
+node_modules
+scripts/__pycache__/rank_phrase_videos.cpython-313.pyc
+scripts/__pycache__/rank_phrase_videos.cpython-314.pyc
+tests/__pycache__/test_rank_phrase_videos.cpython-314.pyc
