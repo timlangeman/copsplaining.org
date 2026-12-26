@@ -6,7 +6,7 @@ Grouped line items should be split into separate search queries.  Groups that ma
 Parenthetical stage directions should be excluded
 The match should catch phrases that are split across multiple lines.
 
-------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------
 
 Write a Python script using the Elasticsearch stack that searches local transcript files in app/downloads/transcripts, extracts YouTube URLs with timestamps, and outputs the top 20 matches to a CSV copsplaining-results.csv:
 
@@ -18,7 +18,7 @@ Grouped line items should be split into separate search queries.  Groups that ma
 Parenthetical stage directions should be excluded
 The match should catch phrases that are split across multiple lines.
 
-------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------
 
 What questions do you have about the following prompt:
 
@@ -30,9 +30,9 @@ Then create a listing  of up to 30 linked numbers, separated by the "|" pipe sym
   - Set the link tooltip to "{YouTube Channel}:"{video_title}".
   - The new links should behave like the existing ones
 
-------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------
 
-What questions do you have about the following prompt:
+
 
 Are you able to locate the numbered a.video links for each phrase in ol#phrases li ?
 If so, rank these links according to how well they match the definition listed in span.translation, span.subtext, and span.long-term-damage.  Then output the proposed numbered links.
@@ -51,8 +51,95 @@ Link each a.video video_icon to the highest-ranking video for each phrase.
 The video transcripts should contain the exact phrase match and not be said by a likely civilian or narrator.
 
 -------------------------------------------------------------------------------------------------------
+What questions do you have about the following prompt:
 
-read -s "YOUTUBE_API_KEY?Paste your Google API Key:"
+Is it possible for the YouTube modal popup to display a scrolling set of the top comments
+
+-------------------------------------------------------------------------------------------------------
+
+
+
+I would like to migrate the static data found in header.njk and into a mysql database found in a mysql cloud database found at Digital Ocean.  The mysql data should contain the following information:
+
+
+Create a `category` table in the mysql database.
+  id | int
+  category | varchar(100)
+
+The main table category names are:
+1) Blame Shifting & Gaslighting
+2) Pretext & Casual Interrogation
+3) Search Justifications
+4) ID Requests & Personal Info Fishing
+5) Detention / Arrest
+6) Narrative Control & Deflection
+7) Control and Compliance
+
+
+Create a `phrases` table in mysql and save the existing data from examples.njk to the mysql database.
+
+Create a draft replacement for the header.njk page which:
+
+looks up the phrases and their data and displays this data.
+creates the YouTube video modal popup with comments
+displays "thumbs up" and "thumbs down" icons beside each phrase, youtube video, and youtube comment which saves each "thumbs up" and "thumbs down" as a tinyint vote in their own tables:
+
+Use AJAX to hide those phrases, videos, and comments that have a negative vote total.  Include an "undo" feature so voting a (negative) "thumbs down" can be reversed if the voter accidentally clicks "thumbs down."
+
+
+table: phrase_votes
+  id	| int
+  phrase_id	|int
+  ip_address	
+  vote	| tinyint
+  
+table: video_votes
+  id	|  int
+  video_id	| int
+  ip_address
+  vote  |	tinyint
+
+table: comment_votes
+  id	| int
+  comment_id	| int
+  ip_address
+  vote	| tinyint
+
+
+
+field        | html tag         | label     |example
+-------------|------------------|----------------------------------
+category_id  | category         | Category  |Blame Shifting & Gaslighting
+phrase_id.   | id               | Phrase ID | 1
+phrase       | div.title a      | Phrase    | I’m not going to play that game
+translation  | span.translation | Translateion | I refuse to acknowledge the logic or legitimacy of what you’re saying.
+subtext      | span.subtext     | Subtext | Used to deflect when someone makes a solid point, often about rights or procedure. It reframes the interaction as a game to justify dismissiveness.
+impact       | span.impact      | Immediate Impact | Delegitimizes citizen’s valid objections.
+long_term_trust | span.long-term-damage | Long-term Damage to Trust | Reduces belief in fair treatment.
+counter_response | span.counter-response | Counter-Response | “I’m not playing a game, just asserting my rights. Can you clarify the legal basis here?”
+
+
+There are roughly 28 phrases on examples.njk.  A complete list of all 128 phrases is found on example.njk.  This complete list is grouped by category.  The videos for the phrases on examples.njk have already been edited to remove videos that are not relevant.  Do not include any videos on example.njk for phrases that are found on header.njk.
+
+  
+When displaying the phrases, rank them by the number of votes they received and group them by category
+
+Also allow viewers to add new phrases, with accompanying translation, subtext, impact, long_term_trust, and counter_response data, as well as youtube videos for each phrases and youtube comments.  Save the first 500 youtube comments, ordered by rank.
+
+In a future iteration, allow all this mysql data to be cached to reduce the load on the mysql database and improve page load time.
+  
+Enable youtube comments to be loaded automatically with ajax as the viewer scrolls.
+
+When the YouTube videos play, always display the closed captioning transcript.
+
+Save the mysql database configuration in a configuration file.
+
+
+
+
+
+-------------------------------------------------------------------------------------------------------
+
 echo
 export YOUTUBE_API_KEY
 
@@ -69,7 +156,7 @@ read -s "YOUTUBE_TRANSCRIPTOR_KEY:0c43e65254msh636f97e8b023862p1842f2jsn29ffb788
 -------------------------------------------------------------------------------------------------------
 
 
-Where should the "transcripts" that contains transcripts for the numbered video links be saved in "copsplaining.org"?
+Where should the "transcripts" that contain transcripts for the numbered video links be saved in "copsplaining.org"?
 
 
 Please change the path to "transcripts" so that it points to "copsplaining.org/assets/transcripts"
@@ -88,6 +175,13 @@ I expect some matches because these numbered links are the result of earlier, le
 
 -------------------------------------------------------------------------------------------------------
 
+What questions do you have about the following prompt:
+
+Please use the ranking algorithm in rank_phrase_videos.py to replace the ranked number list in header.njk with the new ranked numbers.
+
+
+
+-------------------------------------------------------------------------------------------------------
 
 The key is not configured: the script can’t find a non-empty YOUTUBE_API_KEY in your environment or .env. The .env file is already git-ignored and owner-only.
 
@@ -99,7 +193,7 @@ If you have the key, add it to .env without pasting it into chat or shell histor
 The script will then load it from .env. I checked only whether the key was present; I did not send it to Google to test its validity.
 
 
-------------------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------
 
 Create YouTube Data API key
 

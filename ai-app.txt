@@ -1,0 +1,104 @@
+I would like to migrate the static data found in header.njk, as well as copies of the YouTube Data downloaded from the Google Data API into a mysql cloud database found at Digital Ocean.  The mysql data should contain the following information:
+
+Save the mysql database configuration in a configuration file.
+
+Create a `category` table in the mysql database.
+  id | int
+  category | varchar(100)
+
+The main table category names are:
+1) Blame Shifting & Gaslighting
+2) Pretext & Casual Interrogation
+3) Search Justifications
+4) ID Requests & Personal Info Fishing
+5) Detention / Arrest
+6) Narrative Control & Deflection
+7) Control and Compliance
+
+
+Create a `phrases` table in mysql and save the existing data from examples.njk to the mysql database.
+
+field            | html tag                  | label                     |example
+-----------------|---------------------------|---------------------------------------------------------------
+category_id      | category                  | Category                  | Blame Shifting & Gaslighting
+phrase_id.       | id                        | Phrase ID                 | 1
+phrase           | div.title a               | Phrase                    | I’m not going to play that game
+translation      | span.translation          | Translateion              | I refuse to acknowledge the logic or legitimacy of what you’re saying.
+subtext          | span.subtext              | Subtext                   | Used to deflect when someone makes a solid point, often about rights or procedure. It reframes the interaction as a game to justify dismissiveness.
+impact           | span.impact               | Immediate Impact          | Delegitimizes citizen’s valid objections.
+long_term_trust  | span.long-term-damage     | Long-term Damage to Trust | Reduces belief in fair treatment.
+counter_response | span.counter-response     | Counter-Response          | “I’m not playing a game, just asserting my rights. Can you clarify the legal basis here?”
+
+
+Create a draft replacement for the header.njk page which:
+  - looks up the phrases and their translation, subtext, impact, long_term_trust, and counter-response data and displays this data using a layout similar to the current header.njk.
+  - creates the YouTube video modal popup with comments
+  - displays "thumbs up" and "thumbs down" icons beside each phrase, youtube video, and youtube comment which saves each "thumbs up" and "thumbs down" as a tinyint vote in their own tables:
+
+table: phrase_votes
+  id	| int
+  phrase_id	|int
+  ip_address	
+  vote	| tinyint
+  
+table: video_votes
+  id	|  int
+  video_id	| int
+  ip_address
+  vote  |	tinyint
+
+table: comment_votes
+  id	| int
+  comment_id	| int
+  ip_address
+  vote	| tinyint
+
+
+Use AJAX to hide those phrases, videos, and comments that have a negative vote total when the user casts a vote.  Include an "undo" feature so voting a (negative) "thumbs down" can be reversed if the voter accidentally clicks "thumbs down."
+
+
+There are roughly 28 phrases on header.njk.  A complete list of all 128 phrases is found on examples.njk.  This complete list is grouped by category.  The list of videos for the phrases on header.njk have already been edited to remove videos that are not relevant.  Do not include any videos on example.njk for phrases that are found on header.njk.
+
+When displaying the phrases, rank them by the number of votes they received and group them by category. By default, all phrases should have a vote total of 
+
+Enable viewers to add new phrases, with accompanying translation, subtext, impact, long_term_trust, and counter_response data, as well as new youtube videos for each phrases and new youtube comments.  Save the first 500 youtube comments for each video from the YouTube API to the mysql database, ordered by rank.
+
+In a future iteration, allow all this mysql data to be cached to reduce the load on the mysql database and improve page load time.
+  
+Enable youtube comments to be loaded automatically with ajax as the viewer scrolls.
+
+When the YouTube videos play, always display the closed captioning transcript.
+
+
+Clarifications:
+
+Backend and hosting: The site is currently static, but database reads, voting, submissions, and AJAX require a server-side API. What backend/runtime should provide it, and where will it be hosted? Should the existing Eleventy site remain the frontend?
+  - What are the advantages and disadvantages of hosting the applicationon on Netlify using Node, verses hosting on Digital Ocean using python?
+
+Phrase/video migration: Should the database receive all 128 phrases from examples.njk, while videos come only from header.njk for its existing phrases? Should those existing header phrases and their videos be matched by phrase text or by IDs?
+  - examples.njk should only provide videos for those phrases that are not found in header.njk. The videos should be matched by phrase text.
+
+Voting rules: Should each IP be limited to one vote per phrase, video, or comment, with later clicks changing that vote? Does “undo” remove the vote entirely? Should items with a negative total be hidden just for the voter or for everyone?
+  - eachIPshould belimited to onevoteperphrase
+  - laterclicks shouldchange thevote
+  - "Undo" should delete only those votes within the last 5 seconds for that record-type from the same IP address.
+  - Itemswith a negative total should hiddden for everyone.
+
+Ranking: Should phrases be ordered by raw vote total or another measure, and how should ties be handled? For comments, does “ordered by rank” mean YouTube’s relevance order, like count, or another ranking?
+  - Phrases, video, and comments should be ordered by raw totals.
+
+Submissions and comments: Can new phrases, videos, and comments appear immediately, or should they require moderation? Should comments be fetched once and stored, or refreshed from YouTube periodically?
+  - submissions should require moderation.
+  - commentsshould be fetched once and stored.
+
+Captions: By “always display the closed captioning transcript,” do you mean force captions on in the YouTube player, show a transcript panel beside/below it, or both?
+  - Force captions on in the YouTube player.
+
+The biggest decision is the server-side architecture; a static page alone can’t safely connect to MySQL or accept votes and submissions.
+  - Use a Python webservice to talk to the MySQL server.
+
+Database credentials: Should the “configuration file” contain only non-secret settings, with credentials supplied through deployment environment variables? It must not be committed or exposed to the browser.
+  - the database connection should be stored in a settings default python configuration file
+
+
+What questions do you have about the following prompt?  Create the code for the eleventy frontend and python backend.
