@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>
+      Copsplaining Phrase Database (Draft)
+    </title>
+    <meta charset="UTF-8"/>
+    
+    <meta http-equiv="x-ua-compatible" content="ie=edge"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"/>
+    <link rel="stylesheet" href="/style.css?v="  />
+
+    <script src="/assets/js/citeit-main.js"></script>
+    <link rel="shortcut icon" href="assets/images/favicon.png" />
+    <script src="/js/alpine.js?v="></script>
+
+      <!-- CiteIt Javascript Dependencies
+      - jQuery: manipulate Dom: 
+      - query api.CiteIt.net
+      - download JSON to hidden citeit_container div
+      - add arrows and popup links to q tags and blockquotes
+
+  1) jQuery -->
+  <script src="/assets/js/lib/jquery-1.12.4.min.js"></script>
+
+  <!-- 2) jQuery Migrate: Used to migrate jQuery: https://github.com/jquery/jquery-migrate -->
+  <script src="/assets/js/lib/jquery-migrate-1.4.1.min.js"></script>
+
+  <!-- 3) Generate q-tag Popup -->
+  <script src="/assets/wordpress/plugins/CiteIt.net/lib/jquery-ui-1.12.1/jquery-ui.min.js"></script>
+
+  <!-- 4) Calculate JSON Hash values using sha256 library -->
+  <script src='/assets/wordpress/plugins/Citeit.net/lib/forge-sha256/build/forge-sha256.min.js' defer></script>
+
+  <!-- 5) jsVideoUrlParser: Detect Domain: Determine if an Embed code can be use: YouTube, Vimeo, Soundcloud -->
+  <script src='/assets/wordpress/plugins/CiteIt.net/lib/jsVideoUrlParser/dist/jsVideoUrlParser.min.js' defer></script>
+
+  <!--CSS Styles: CiteIt & JQuery Popup Window -->
+  <link rel='stylesheet' id='jQuery-ui'  href='/assets/wordpress/plugins/CiteIt.net/lib/jquery-ui-1.12.1/jquery-ui.min.css' type='text/css' media='all' />
+  <link rel='stylesheet' id='CiteIt-css'  href='/assets/wordpress/plugins/CiteIt.net/css/quote-context-style.css' type='text/css' media='all' />
+  
+  <!-- 6) Main CiteIt Javascript Code: Download JSON & Create Popup windows and Expanding Arrows  -->
+  <script src='/assets/wordpress/plugins/Citeit.net/js/versions/0.4/CiteIt-quote-context.js' defer></script>
+
+  <!-- hide Tiny MCE -->
+  <!--script src="https://cdn.tiny.cloud/1/scnw5ns1yumqe042c4r7c55bwser40g3f4k1h15lq07aqpmq/tinymce/4/tinymce.min.js" referrerpolicy="origin"></script-->
+
+  <!-- Bigfoot footnotes: http://www.bigfootjs.com/ -->
+  <script src="/assets/js/bigfoot/dist/bigfoot.min.js" defer></script>
+  <link rel="stylesheet" href="/assets/js/bigfoot/dist/bigfoot-default.css" />
+
+  <!-- Lazy Load Images -->
+  <script src="/assets/js/lazysizes.min.js" async=""></script>
+
+
+  
+
+  </head>
+  <body>
+    
+    <nav class="bg-white">
+      <div id="building_trust" class="max-w-7xl m-auto flex justify-between items-center">
+        <div class="py-4">
+          <div class="ml-2 sm:ml-0 md:ml-0">
+              <a class="" href="/">
+
+                <div class="flex">
+                  <!--picture>
+                      <source srcset="/assets/images/CiteIt-logo-C.webp" type="image/webp">
+                      <source srcset="/assets/images/CiteIt-logo-C.png" type="image/png">
+                      <img src="/assets/images/CiteIt-logo-C.png" alt="CiteIt logo" width="56" height="56">
+                  </picture-->
+
+
+                </div>
+              </a>
+                  <span class="mt-2 ml-4 text-md font-bold font-header text-gray-900"><a href="/">Copsplaining.org</a></span>
+          </div>
+        </div>
+        <ul class="hidden md:flex justify-between items-center space-x-10 mr-8">
+          
+            <li>
+              <a href="/what-is-copsplaining" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                What is Copsplaining?
+              </a>
+            </li>
+          
+            <li>
+              <a href="/examples" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                Examples
+              </a>
+            </li>
+          
+            <li>
+              <a href="/how-copsplaining-is-harmful" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                How Copsplaining is Harmful
+              </a>
+            </li>
+          
+            <li>
+              <a href="/quota-driven-policing" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                Quota-driven Policing
+              </a>
+            </li>
+          
+            <li>
+              <a href="/a-better-way" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                A Better Way
+              </a>
+            </li>
+          
+            <li>
+              <a href="/about" class="font-medium font-header text-gray-500 hover:text-gray-900 whitespace-no-wrap">
+                About
+              </a>
+            </li>
+          
+        </ul>
+        <div class="flex md:hidden mr-2 sm:mr-4">
+          <!-- Mobile menu button -->
+          <button id="mobile-menu-btn"
+            class="inline-flex items-center justify-center p-2 rounded-md text-gray-900 hover:text-blue-400 hover:bg-gray-700 focus:outline-none" aria-expanded="false" aria-controls="mobile-menu">
+            <span class="sr-only">Open main menu</span>
+            <!-- Icon when menu is closed (hamburger). Menu open: hidden, Menu closed: visible -->
+            <svg id="menu-icon-closed" class="h-6 w-6"
+              xmlns="http://www.w3.org/2000/svg" style="fill: none; stroke: currentColor;" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+            <!-- Icon when menu is open (X). Menu open: visible, Menu closed: hidden -->
+            <svg id="menu-icon-open" class="h-6 w-6 hidden"
+              xmlns="http://www.w3.org/2000/svg" style="fill: none; stroke: currentColor;" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div id="mobile-menu" class="lg:hidden hidden">
+        <div class="pt-2 pb-3 space-y-1">
+        
+
+            <a href="/what-is-copsplaining" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                What is Copsplaining?
+            </a>
+        
+
+            <a href="/examples" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                Examples
+            </a>
+        
+
+            <a href="/how-copsplaining-is-harmful" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                How Copsplaining is Harmful
+            </a>
+        
+
+            <a href="/quota-driven-policing" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                Quota-driven Policing
+            </a>
+        
+
+            <a href="/a-better-way" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                A Better Way
+            </a>
+        
+
+            <a href="/about" class="border-transparent font-header text-gray-900 hover:bg-gray-900 hover:border-blue-400 hover:text-blue-400 block pl-3 pr-4 py-2 border-l-4 text-base font-medium">
+                About
+            </a>
+        
+        </div>
+      </div>
+    </nav>
+    <script>
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-menu');
+      var iconClosed = document.getElementById('menu-icon-closed');
+      var iconOpen = document.getElementById('menu-icon-open');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var expanded = btn.getAttribute('aria-expanded') === 'true';
+        btn.setAttribute('aria-expanded', String(!expanded));
+        menu.classList.toggle('hidden');
+        iconClosed.classList.toggle('hidden');
+        iconOpen.classList.toggle('hidden');
+      });
+    })();
+    </script>
+
+
+<main id="phrase-database-app" class="phrase-database mx-auto max-w-7xl px-4 py-8 sm:px-6"
+      data-api-base="http://127.0.0.1:8000">
+  <h1 class="text-3xl font-extrabold">Copsplaining phrases</h1>
+  <p class="phrase-database__intro">Phrases are grouped by category and ordered by community vote totals.</p>
+  <p class="phrase-database__intro"><a href="/privacy/">Read the phrase database privacy notice.</a></p>
+  <p id="database-status" role="status" aria-live="polite"></p>
+
+  <details class="phrase-database__submission">
+    <summary>Suggest a phrase</summary>
+    <form id="phrase-submission-form">
+      <label>Category
+        <select name="category_id" required></select>
+      </label>
+      <label>Phrase <input name="phrase" maxlength="1000" required></label>
+      <label>Translation <textarea name="translation" maxlength="10000" required></textarea></label>
+      <label>Subtext <textarea name="subtext" maxlength="10000" required></textarea></label>
+      <label>Immediate impact <textarea name="impact" maxlength="10000" required></textarea></label>
+      <label>Long-term damage to trust <textarea name="long_term_trust" maxlength="10000" required></textarea></label>
+      <label>Counter-response <textarea name="counter_response" maxlength="10000" required></textarea></label>
+      <button type="submit">Submit for moderation</button>
+    </form>
+  </details>
+
+  <div id="phrase-categories"></div>
+</main>
+
+<div id="vote-undo" class="vote-undo" role="status" aria-live="polite" hidden>
+  <span id="vote-undo-message"></span>
+  <button id="vote-undo-button" type="button">Undo vote</button>
+</div>
+
+<dialog id="database-video-modal" class="database-video-modal" aria-labelledby="database-video-title">
+  <div class="database-video-modal__surface">
+    <h2 id="database-video-title" class="sr-only">YouTube video</h2>
+    <button id="database-video-close" class="database-video-modal__close" type="button" aria-label="Close video">Close</button>
+    <div class="database-video-modal__frame">
+      <iframe title="YouTube video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen
+              referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+    <section class="database-video-modal__comments" aria-labelledby="database-comments-heading">
+      <h3 id="database-comments-heading">Top YouTube comments and community comments</h3>
+      <p id="database-comments-status" role="status" aria-live="polite"></p>
+      <ol id="database-comments-list" aria-label="Video comments"></ol>
+      <button id="database-comments-more" type="button" hidden>Load more comments</button>
+      <form id="comment-submission-form">
+        <label for="new-video-comment">Add a comment to this site</label>
+        <textarea id="new-video-comment" name="text" maxlength="5000" required></textarea>
+        <button type="submit">Submit comment for moderation</button>
+      </form>
+    </section>
+  </div>
+</dialog>
+
+<style>
+  .phrase-database { color: #202124; }
+  .phrase-database__intro { margin: 0.5rem 0 1.25rem; color: #5f6368; }
+  .phrase-database__submission, .phrase-card, .database-video-modal__comments {
+    border: 1px solid #d7dce1;
+    border-radius: 0.5rem;
+    background: #fff;
+  }
+  .phrase-database__submission { margin: 1rem 0 2rem; padding: 1rem; }
+  .phrase-database__submission summary { cursor: pointer; font-weight: 700; }
+  .phrase-database form { display: grid; gap: 0.75rem; margin-top: 1rem; }
+  .phrase-database label, #comment-submission-form label { display: grid; gap: 0.25rem; font-weight: 600; }
+  .phrase-database input, .phrase-database select, .phrase-database textarea,
+  #comment-submission-form textarea {
+    width: 100%; border: 1px solid #9aa0a6; border-radius: 0.25rem; padding: 0.5rem;
+  }
+  .phrase-database textarea, #comment-submission-form textarea { min-height: 5rem; }
+  .phrase-category { margin: 2rem 0; }
+  .phrase-category > h2 { border-bottom: 2px solid #d7dce1; padding-bottom: 0.5rem; }
+  .phrase-card { margin: 1rem 0; padding: 1rem; }
+  .phrase-card__heading { display: flex; align-items: flex-start; gap: 0.75rem; background: #f1f3f4; padding: 0.75rem; }
+  .phrase-card__heading h3 { flex: 1; margin: 0; font-size: 1.2rem; }
+  .phrase-card__definitions { margin: 1rem 0; }
+  .phrase-card__definitions p { margin: 0.5rem 0; }
+  .phrase-videos { display: grid; gap: 0.5rem; margin: 0.75rem 0; padding-left: 1.5rem; }
+  .phrase-video { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  .phrase-video__link { color: #0645ad; text-decoration: underline; }
+  .video-icon-link img { width: 30px; height: 30px; }
+  .vote-controls { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+  .vote-controls button, .phrase-database button, #comment-submission-form button {
+    border: 1px solid #747b83; border-radius: 0.25rem; padding: 0.35rem 0.6rem;
+    background: #fff; color: #202124; cursor: pointer;
+  }
+  .vote-controls button[aria-pressed="true"] { background: #e8f0fe; border-color: #1a73e8; }
+  .vote-total { min-width: 3rem; text-align: center; }
+  .phrase-add-video { border-top: 1px solid #e0e0e0; padding-top: 0.75rem; }
+  .vote-undo { position: fixed; z-index: 30; left: 50%; bottom: 1rem; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 1rem; max-width: calc(100vw - 2rem);
+    padding: 0.75rem 1rem; border-radius: 0.4rem; color: #fff; background: #303134; }
+  .database-video-modal { width: min(92vw, 960px); max-width: 92vw; max-height: 92vh; border: 0; padding: 0; background: transparent; }
+  .database-video-modal::backdrop { background: rgb(0 0 0 / 80%); }
+  .database-video-modal__surface { position: relative; max-height: 92vh; overflow-y: auto; background: #111; }
+  .database-video-modal__frame { aspect-ratio: 16 / 9; }
+  .database-video-modal__frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .database-video-modal__close { position: absolute; z-index: 2; top: 0.5rem; right: 0.5rem;
+    padding: 0.5rem 0.75rem; color: #fff; background: rgb(0 0 0 / 75%); cursor: pointer; }
+  .database-video-modal__comments { margin: 0; border-radius: 0; padding: 1rem; color: #202124; }
+  #database-comments-list { display: grid; gap: 0.75rem; max-height: 30vh; overflow-y: auto;
+    margin: 0; padding: 0; list-style: none; }
+  .database-comment { border-top: 1px solid #ddd; padding: 0.75rem 0.25rem 0; overflow-wrap: anywhere; }
+  .database-comment__header { display: flex; justify-content: space-between; gap: 1rem; }
+  .database-comment__text { margin: 0.4rem 0; white-space: pre-wrap; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  @media (max-width: 640px) {
+    .phrase-card__heading { align-items: flex-start; flex-wrap: wrap; }
+    .phrase-card__heading h3 { min-width: 60%; }
+    .database-video-modal { width: 100vw; max-width: 100vw; max-height: 100vh; }
+  }
+</style>
+
+<script src="/assets/js/database-app.js" defer></script>
+<!--div id="nav_footer" class="nav">
+  <ul id="footer">
+    <li><a href="/">Home</a></li>  
+    <li><a href="/demo/">Demos</a></li>
+    <li><a href="/try">Try CiteIt!</a></li>
+    <li><a href="https://pages.citeit.net/">Blog</a></li>
+    <li><a href="/code/">Code</a></li>  
+    <li><a href="/about/?tab=faq">FAQ</a></li>
+    <li><a href="/about/">About</a></li>
+  </ul>
+</div-->
+
+<div id='citeit_container'><!-- CiteIt-quote-context.js injects data returned from lookup in this hidden div --></div>
+
+<script>
+
+  // Default Base URL to current URL (www.citeit.net or localhost:8080 )
+  citing_url = document.getElementById('citing_url');
+  if(citing_url != null){
+    document.getElementById('citing_url').value = window.location.href;
+  }
+  
+  // Call CiteIt.net plugin on all q-tags and blockquotes:
+  jQuery(document).ready(function(){
+
+      jQuery('q, blockquote').quoteContext();
+
+      // Highlight YouTube Expansion
+      setTimeout(function(){
+        jQuery("span.view_on_youtube").addClass("highlight");
+      }, 1000);
+
+  });
+
+</script>
+
+<!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-D3XYRZGC3T"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+
+    gtag('config', 'G-D3XYRZGC3T');
+  </script>
+
+<!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-8064103-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-8064103-1');
+</script>
+
+
+
+  <style type="text/css">
+      
+      div.title{
+          background-color: #ddd;
+          width: 100%;
+
+      }
+      ol > li > div.title::after {
+          content: "";
+          display: block;
+          clear: both;
+      }
+      @media (min-width: 1280px) {
+          ol > li > div.title {
+              white-space: nowrap;
+              font-size: 0.95em;
+          }
+          ol > li > div.title br:not(.clear) {
+              display: none;
+          }
+      }
+      span.title {
+          padding-right: 20x;
+      }
+      .video_list {
+        display: inline;
+        padding-left: 25px;
+        font-weight: 0;
+      }
+      .video_icon {
+        float: left !important;
+        padding-right: 15px;
+      }
+
+      br.clear {
+        clear: right;
+      }
+
+      .label-translation, .label-subtext, .label-impact, .label-long-term, .label-comment, .label-response {
+        font-weight: 600;
+      }
+
+      .twitter_main {
+        border-radius: 25px;
+        border-width: 2px !important;
+        padding: 15px 15px 25px 16px !important;
+        max-width: 540px;
+        font-size: 110%;
+      }
+
+      .twitter_blockquote {
+        background-color: #F8F3D2;
+        border-radius: 25px;
+        border-width: 2px !important;
+        margin: 0px 15px;
+        padding: 25px;
+        width: 93%;
+        max-width: 540px;
+        margin-top: 20px;
+      }
+      .twitter_blockquote p {
+        width: 100%;
+      }
+  </style>
+
+  </body>
+</html>

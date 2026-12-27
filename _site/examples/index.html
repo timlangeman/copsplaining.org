@@ -2781,7 +2781,7 @@ Citizens feel that any encounter could spiral, no matter how careful they are. <
 </script>
 
 
-<dialog id="youtube-video-modal" class="youtube-video-modal" aria-labelledby="youtube-video-modal-title">
+<dialog id="youtube-video-modal" class="youtube-video-modal" aria-labelledby="youtube-video-modal-title" data-youtube-api-key="AIzaSyCyKOvM7KGlDX6zg1qC5_8ohD7HlTITBoY">
   <div class="youtube-video-modal__surface">
     <h2 id="youtube-video-modal-title" class="youtube-video-modal__title">YouTube video</h2>
     <button class="youtube-video-modal__close" type="button" aria-label="Close video">Close</button>
@@ -2792,6 +2792,12 @@ Citizens feel that any encounter could spiral, no matter how careful they are. <
         allowfullscreen
         referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
+    <section class="youtube-video-modal__comments" aria-labelledby="youtube-video-modal-comments-title">
+      <h3 id="youtube-video-modal-comments-title">Top comments</h3>
+      <p class="youtube-video-modal__comments-status" role="status" aria-live="polite"></p>
+      <ol class="youtube-video-modal__comments-list" aria-label="Top YouTube comments"></ol>
+      <button class="youtube-video-modal__comments-more" type="button" hidden>Load more comments</button>
+    </section>
   </div>
 </dialog>
 
@@ -2799,10 +2805,11 @@ Citizens feel that any encounter could spiral, no matter how careful they are. <
   .youtube-video-modal {
     width: min(90vw, 960px);
     max-width: 90vw;
+    max-height: 90vh;
     margin: auto;
     padding: 0;
     border: 0;
-    overflow: visible;
+    overflow-y: auto;
     color: #fff;
     background: transparent;
   }
@@ -2813,6 +2820,8 @@ Citizens feel that any encounter could spiral, no matter how careful they are. <
 
   .youtube-video-modal__surface {
     position: relative;
+    max-height: 90vh;
+    overflow-y: auto;
     background: #000;
   }
 
@@ -2849,6 +2858,65 @@ Citizens feel that any encounter could spiral, no matter how careful they are. <
     height: 100%;
     border: 0;
   }
+
+  .youtube-video-modal__comments {
+    padding: 1rem;
+    color: #171717;
+    background: #fff;
+  }
+
+  .youtube-video-modal__comments h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.1rem;
+  }
+
+  .youtube-video-modal__comments-status {
+    min-height: 1.5rem;
+    margin: 0 0 0.5rem;
+  }
+
+  .youtube-video-modal__comments-list {
+    display: grid;
+    gap: 0.75rem;
+    max-height: 30vh;
+    overflow-y: auto;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .youtube-video-modal__comment {
+    border-top: 1px solid #ddd;
+    padding-top: 0.75rem;
+  }
+
+  .youtube-video-modal__comment-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.9rem;
+  }
+
+  .youtube-video-modal__comment-text {
+    margin: 0.35rem 0 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  .youtube-video-modal__comments-more {
+    margin-top: 0.75rem;
+    border: 0;
+    border-radius: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    color: #fff;
+    background: #333;
+    cursor: pointer;
+  }
+
+  .youtube-video-modal__comments-more:disabled {
+    cursor: wait;
+    opacity: 0.65;
+  }
 </style>
 
 <script>
@@ -2856,6 +2924,114 @@ Citizens feel that any encounter could spiral, no matter how careful they are. <
     var dialog = document.getElementById('youtube-video-modal');
     var player = dialog.querySelector('iframe');
     var closeButton = dialog.querySelector('.youtube-video-modal__close');
+    var commentsStatus = dialog.querySelector('.youtube-video-modal__comments-status');
+    var commentsList = dialog.querySelector('.youtube-video-modal__comments-list');
+    var commentsMoreButton = dialog.querySelector('.youtube-video-modal__comments-more');
+    var youtubeApiKey = dialog.dataset.youtubeApiKey;
+    var activeVideoId = null;
+    var nextPageToken = null;
+    var displayedCommentCount = 0;
+    var commentsRequestController = null;
+
+    function appendComment(item) {
+      var topLevelComment = item && item.snippet && item.snippet.topLevelComment;
+      var comment = topLevelComment && topLevelComment.snippet;
+      if (!comment) return false;
+
+      var listItem = document.createElement('li');
+      listItem.className = 'youtube-video-modal__comment';
+
+      var header = document.createElement('div');
+      header.className = 'youtube-video-modal__comment-header';
+
+      var author = document.createElement('strong');
+      author.textContent = comment.authorDisplayName || 'YouTube user';
+      header.appendChild(author);
+
+      var likes = document.createElement('span');
+      likes.textContent = (Number(comment.likeCount) || 0) + ' likes';
+      header.appendChild(likes);
+
+      var text = document.createElement('p');
+      text.className = 'youtube-video-modal__comment-text';
+      text.textContent = comment.textOriginal || comment.textDisplay || '';
+
+      listItem.appendChild(header);
+      listItem.appendChild(text);
+      commentsList.appendChild(listItem);
+      return true;
+    }
+
+    async function loadComments(videoId, pageToken) {
+      if (!youtubeApiKey) {
+        commentsStatus.textContent = 'Comments unavailable: the YouTube API key is not configured.';
+        commentsMoreButton.hidden = true;
+        return;
+      }
+
+      if (commentsRequestController) commentsRequestController.abort();
+      var requestController = new AbortController();
+      commentsRequestController = requestController;
+      commentsMoreButton.disabled = true;
+      commentsStatus.textContent = pageToken ? 'Loading more comments…' : 'Loading comments…';
+
+      var params = new URLSearchParams({
+        part: 'snippet',
+        videoId: videoId,
+        order: 'relevance',
+        maxResults: '50',
+        key: youtubeApiKey
+      });
+      if (pageToken) params.set('pageToken', pageToken);
+
+      try {
+        var response = await fetch(
+          'https://www.googleapis.com/youtube/v3/commentThreads?' + params.toString(),
+          { signal: requestController.signal }
+        );
+        var result = await response.json();
+        if (!response.ok) {
+          var message = result && result.error && result.error.message;
+          throw new Error(message || 'YouTube returned HTTP ' + response.status + '.');
+        }
+        if (
+          commentsRequestController !== requestController ||
+          activeVideoId !== videoId
+        ) return;
+
+        var items = Array.isArray(result.items) ? result.items : [];
+        items.forEach(function (item) {
+          if (appendComment(item)) displayedCommentCount += 1;
+        });
+        nextPageToken = result.nextPageToken || null;
+        commentsMoreButton.hidden = !nextPageToken;
+        commentsStatus.textContent = displayedCommentCount
+          ? 'Showing ' + displayedCommentCount + ' top comments, sorted by relevance.'
+          : 'No public top-level comments are available for this video.';
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+        if (commentsRequestController === requestController) {
+          commentsStatus.textContent = 'Could not load comments: ' + error.message;
+          console.error('Unable to load YouTube comments.', error);
+        }
+      } finally {
+        if (commentsRequestController === requestController) {
+          commentsRequestController = null;
+          commentsMoreButton.disabled = false;
+        }
+      }
+    }
+
+    function showComments(videoId) {
+      if (commentsRequestController) commentsRequestController.abort();
+      commentsRequestController = null;
+      activeVideoId = videoId;
+      nextPageToken = null;
+      displayedCommentCount = 0;
+      commentsList.replaceChildren();
+      commentsMoreButton.hidden = true;
+      loadComments(videoId, null);
+    }
 
     function parseStartTime(value) {
       if (!value) return null;
@@ -2930,6 +3106,7 @@ Citizens feel that any encounter could spiral, no matter how careful they are. <
 
       event.preventDefault();
       player.src = embedUrl.toString();
+      showComments(video.id);
       if (!dialog.open) {
         dialog.showModal();
         closeButton.focus();
@@ -2947,11 +3124,26 @@ Citizens feel that any encounter could spiral, no matter how careful they are. <
       dialog.close();
     });
 
+    commentsMoreButton.addEventListener('click', function () {
+      if (activeVideoId && nextPageToken) {
+        loadComments(activeVideoId, nextPageToken);
+      }
+    });
+
     dialog.addEventListener('click', function (event) {
       if (event.target === dialog) dialog.close();
     });
 
     dialog.addEventListener('close', function () {
+      if (commentsRequestController) commentsRequestController.abort();
+      commentsRequestController = null;
+      activeVideoId = null;
+      nextPageToken = null;
+      displayedCommentCount = 0;
+      commentsList.replaceChildren();
+      commentsStatus.textContent = '';
+      commentsMoreButton.hidden = true;
+      commentsMoreButton.disabled = false;
       player.removeAttribute('src');
     });
   })();

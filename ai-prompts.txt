@@ -124,7 +124,7 @@ There are roughly 28 phrases on examples.njk.  A complete list of all 128 phrase
   
 When displaying the phrases, rank them by the number of votes they received and group them by category
 
-Also allow viewers to add new phrases, with accompanying translation, subtext, impact, long_term_trust, and counter_response data, as well as youtube videos for each phrases and youtube comments.  Save the first 500 youtube comments, ordered by rank.
+Also enable viewers to add new phrases, with accompanying translation, subtext, impact, long_term_trust, and counter_response data, as well as youtube videos for each phrases and youtube comments.  Save the first 500 youtube comments from the YouTube API to the mysql database, ordered by rank.
 
 In a future iteration, allow all this mysql data to be cached to reduce the load on the mysql database and improve page load time.
   
@@ -134,6 +134,9 @@ When the YouTube videos play, always display the closed captioning transcript.
 
 Save the mysql database configuration in a configuration file.
 
+-------------------------------------------------------------------------------------------------------
+
+How do I configure my development machine (localhost) python app to talk with a remote Digital Ocean database that exists behind a firewall?  The Digital Ocean database is accessible via ssh.
 
 
 

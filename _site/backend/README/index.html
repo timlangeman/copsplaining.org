@@ -1,0 +1,84 @@
+<h1>Phrase database backend</h1>
+<p>The FastAPI service lives on DigitalOcean and connects to a DigitalOcean
+Managed MySQL database. The existing Eleventy site remains the static frontend;
+its database-backed catalog is a preview at <code>/phrase-database-draft/</code>.</p>
+<h2>Local development</h2>
+<p>From the repository root:</p>
+<pre><code class="language-sh">python3 -m venv .venv
+.venv/bin/python -m pip install -r backend/requirements.txt
+</code></pre>
+<p>Start the API from the <code>backend</code> directory:</p>
+<pre><code class="language-sh">cd backend
+../.venv/bin/python -m app.init_db
+../.venv/bin/python -m app.import_data
+../.venv/bin/python -m uvicorn app.main:app --reload --port 8000
+</code></pre>
+<p>The default development database is <code>backend/copsplaining-local.db</code>. To fetch
+and store YouTube comments during import, set <code>YOUTUBE_API_KEY</code> in the server
+environment and add <code>--fetch-comments</code> to the import command. This makes
+YouTube Data API requests for every approved video and may consume quota.
+Comments are fetched once per video, up to 500 per video; an administrator can
+retry videos whose initial fetch failed.</p>
+<p>Build or serve Eleventy with <code>PHRASE_API_URL=http://127.0.0.1:8000</code>. The local
+API allows the default Eleventy development origins on port 8080.</p>
+<h2>Database and credentials</h2>
+<p><code>app/config.py</code> contains non-secret defaults. Supply production values through
+DigitalOcean App Platform runtime environment variables; do not commit
+credentials or put them in generated frontend HTML:</p>
+<ul>
+<li><code>APP_ENV=production</code></li>
+<li><code>DATABASE_URL=mysql+pymysql://USER:PASSWORD@HOST:25060/DATABASE?charset=utf8mb4</code></li>
+<li><code>DATABASE_SSL_CA</code>: path to the trusted CA certificate, or the PEM certificate
+contents supplied by the platform</li>
+<li><code>SESSION_SECRET</code>: a long random value used to sign the administrator session</li>
+<li><code>ADMIN_USERNAME</code> and <code>ADMIN_PASSWORD_HASH</code>: one admin account; create the
+Argon2 hash with <code>python -m app.make_admin_hash</code></li>
+<li><code>YOUTUBE_API_KEY</code>: server-side Google API key, restricted to YouTube Data API
+v3 and the narrowest available server-side restrictions</li>
+<li><code>ALLOWED_ORIGINS</code>: comma-separated exact Eleventy site origins, without paths</li>
+<li><code>TRUST_PROXY_HEADERS</code>: leave <code>false</code> unless the deployed proxy is verified to
+overwrite or safely append a trusted client IP to <code>X-Forwarded-For</code></li>
+</ul>
+<p>Raw client IP addresses are stored with vote rows to enforce one vote per IP
+and item. Keep database access restricted to the API and authorized operators.
+The API does not return stored IP addresses. The frontend contains a visible
+feature-specific privacy notice.</p>
+<p>For a new database, initialize tables and import the catalog from the repository
+root (or a checkout containing the same source files):</p>
+<pre><code class="language-sh">cd backend
+python -m app.init_db
+python -m app.import_data
+</code></pre>
+<p>The optional comment fetch is deliberately separate from the catalog import.
+The importer prints a source-only validation report with <code>--dry-run</code>.</p>
+<h2>DigitalOcean deployment</h2>
+<p>Build the API image from the repository root so Docker can include the two
+legacy source files used by the importer:</p>
+<pre><code class="language-sh">docker build -f backend/Dockerfile -t copsplaining-phrase-api .
+</code></pre>
+<p>Deploy that image as a DigitalOcean App Platform web service on port <code>8080</code>.
+Set the health check path to <code>/api/v1/health</code>, configure the production
+environment variables above, and restrict the Managed MySQL trusted sources
+to the API service. Provide the database CA certificate as a runtime file or
+PEM environment value; do not disable TLS certificate verification.</p>
+<p>Connect the Eleventy frontend with <code>PHRASE_API_URL=https://YOUR-API-HOST</code> in the
+Netlify build environment and set the matching exact frontend origins in
+<code>ALLOWED_ORIGINS</code>. Keep this setting separate from the Google API key, which
+must never be passed to the browser. If the existing Netlify site also uses a
+browser-restricted Google API key, configure a separate key value for Netlify
+and DigitalOcean even if both deployments use the <code>YOUTUBE_API_KEY</code> variable
+name.</p>
+<p>Before enabling voting in production, verify DigitalOcean's actual proxy-header
+behavior. If the proxy does not replace any client-supplied
+<code>X-Forwarded-For</code> value with a trusted address, keep
+<code>TRUST_PROXY_HEADERS=false</code> and configure a trusted-proxy mechanism before
+launch; do not trust arbitrary forwarded headers. Also set <code>PHRASE_API_URL</code>
+for production Eleventy builds, since the production build intentionally has
+no localhost fallback.</p>
+<p>The service creates tables automatically only in development. Run
+<code>python -m app.init_db</code> once against the production database before importing
+content. <code>create_all</code> is an initial schema bootstrap, not a schema migration
+system; use a planned migration before changing production tables.</p>
+<p>The administrator console is served by the API at <code>/admin/</code>. It uses a
+password-hashed login, a signed secure session cookie in production, and CSRF
+tokens for state-changing admin actions.</p>

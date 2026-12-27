@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Phrase database moderation</title>
+    <style>
+      body { max-width: 64rem; margin: 2rem auto; padding: 0 1rem; color: #202124; font: 1rem/1.5 system-ui, sans-serif; }
+      h1, h2 { line-height: 1.2; }
+      section { margin: 2rem 0; }
+      article { margin: 1rem 0; padding: 1rem; border: 1px solid #dadce0; border-radius: .4rem; }
+      button { margin: .3rem; padding: .45rem .7rem; cursor: pointer; }
+      label { display: grid; gap: .4rem; max-width: 24rem; margin: .75rem 0; }
+      input { padding: .5rem; }
+      [hidden] { display: none !important; }
+      #admin-status { padding: .5rem 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Phrase database moderation</h1>
+      <p id="admin-status" role="status" aria-live="polite"></p>
+      <section id="login-section" hidden>
+        <h2>Administrator sign in</h2>
+        <form id="login-form">
+          <label>Username <input name="username" autocomplete="username" required></label>
+          <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+          <button type="submit">Sign in</button>
+        </form>
+      </section>
+      <section id="admin-panel" hidden>
+        <button id="logout-button" type="button">Sign out</button>
+        <section>
+          <h2>Pending phrases</h2>
+          <div id="pending-phrases"></div>
+        </section>
+        <section>
+          <h2>Pending video links</h2>
+          <div id="pending-videos"></div>
+        </section>
+        <section>
+          <h2>Pending site comments</h2>
+          <div id="pending-comments"></div>
+        </section>
+        <section>
+          <h2>Videos missing their one-time comment import</h2>
+          <div id="importable-videos"></div>
+        </section>
+        <section>
+          <h2>Items hidden by negative vote totals</h2>
+          <p>Restoring an item clears its votes and resets its total to zero.</p>
+          <div id="hidden-items"></div>
+        </section>
+      </section>
+    </main>
+    <script src="/admin-assets/admin.js" defer></script>
+  </body>
+</html>

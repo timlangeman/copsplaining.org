@@ -1,0 +1,41 @@
+---
+title: Phrase database privacy notice
+permalink: /privacy/index.html
+---
+
+{% extends "_includes/default.njk" %}
+
+{% block title %}Phrase Database Privacy Notice{% endblock %}
+
+{% block content %}
+{% include "_includes/nav.njk" %}
+
+<main class="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+  <h1 class="text-3xl font-extrabold">Phrase database privacy notice</h1>
+  <p>This notice describes the database-backed phrase feature while it is in preview.</p>
+
+  <h2 class="mt-6 text-xl font-bold">Votes and IP addresses</h2>
+  <p>
+    When you vote, the API stores your IP address with your vote so it can limit
+    each IP address to one current vote per item, update that vote when you
+    vote again, and support the five-second undo action. The address is kept in
+    the server-side database and is not included in public API responses.
+    Vote records remain until a successful undo within five seconds or an
+    administrator clears the votes for an item.
+  </p>
+
+  <h2 class="mt-6 text-xl font-bold">Submissions and YouTube comments</h2>
+  <p>
+    Suggested phrases, videos, and site comments are stored for moderation and
+    are not published unless approved. For an approved video, an administrator
+    may retrieve up to 500 top-level YouTube comments once and store the comment
+    text, author display name, like count, and publication time for display.
+  </p>
+
+  <p class="mt-6">
+    <a href="/phrase-database-draft/">Return to the phrase database preview</a>.
+  </p>
+</main>
+
+{% include "_includes/footer.njk" %}
+{% endblock %}

@@ -1,0 +1,129 @@
+---
+title: Phrase database draft
+permalink: /phrase-database-draft/index.html
+---
+
+{% extends "_includes/default.njk" %}
+
+{% block title %}Copsplaining Phrase Database (Draft){% endblock %}
+
+{% block content %}
+{% include "_includes/nav.njk" %}
+
+<main id="phrase-database-app" class="phrase-database mx-auto max-w-7xl px-4 py-8 sm:px-6"
+      data-api-base="{{ phraseApiUrl | escape }}">
+  <h1 class="text-3xl font-extrabold">Copsplaining phrases</h1>
+  <p class="phrase-database__intro">Phrases are grouped by category and ordered by community vote totals.</p>
+  <p class="phrase-database__intro"><a href="/privacy/">Read the phrase database privacy notice.</a></p>
+  <p id="database-status" role="status" aria-live="polite"></p>
+
+  <details class="phrase-database__submission">
+    <summary>Suggest a phrase</summary>
+    <form id="phrase-submission-form">
+      <label>Category
+        <select name="category_id" required></select>
+      </label>
+      <label>Phrase <input name="phrase" maxlength="1000" required></label>
+      <label>Translation <textarea name="translation" maxlength="10000" required></textarea></label>
+      <label>Subtext <textarea name="subtext" maxlength="10000" required></textarea></label>
+      <label>Immediate impact <textarea name="impact" maxlength="10000" required></textarea></label>
+      <label>Long-term damage to trust <textarea name="long_term_trust" maxlength="10000" required></textarea></label>
+      <label>Counter-response <textarea name="counter_response" maxlength="10000" required></textarea></label>
+      <button type="submit">Submit for moderation</button>
+    </form>
+  </details>
+
+  <div id="phrase-categories"></div>
+</main>
+
+<div id="vote-undo" class="vote-undo" role="status" aria-live="polite" hidden>
+  <span id="vote-undo-message"></span>
+  <button id="vote-undo-button" type="button">Undo vote</button>
+</div>
+
+<dialog id="database-video-modal" class="database-video-modal" aria-labelledby="database-video-title">
+  <div class="database-video-modal__surface">
+    <h2 id="database-video-title" class="sr-only">YouTube video</h2>
+    <button id="database-video-close" class="database-video-modal__close" type="button" aria-label="Close video">Close</button>
+    <div class="database-video-modal__frame">
+      <iframe title="YouTube video" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen
+              referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+    <section class="database-video-modal__comments" aria-labelledby="database-comments-heading">
+      <h3 id="database-comments-heading">Top YouTube comments and community comments</h3>
+      <p id="database-comments-status" role="status" aria-live="polite"></p>
+      <ol id="database-comments-list" aria-label="Video comments"></ol>
+      <button id="database-comments-more" type="button" hidden>Load more comments</button>
+      <form id="comment-submission-form">
+        <label for="new-video-comment">Add a comment to this site</label>
+        <textarea id="new-video-comment" name="text" maxlength="5000" required></textarea>
+        <button type="submit">Submit comment for moderation</button>
+      </form>
+    </section>
+  </div>
+</dialog>
+
+<style>
+  .phrase-database { color: #202124; }
+  .phrase-database__intro { margin: 0.5rem 0 1.25rem; color: #5f6368; }
+  .phrase-database__submission, .phrase-card, .database-video-modal__comments {
+    border: 1px solid #d7dce1;
+    border-radius: 0.5rem;
+    background: #fff;
+  }
+  .phrase-database__submission { margin: 1rem 0 2rem; padding: 1rem; }
+  .phrase-database__submission summary { cursor: pointer; font-weight: 700; }
+  .phrase-database form { display: grid; gap: 0.75rem; margin-top: 1rem; }
+  .phrase-database label, #comment-submission-form label { display: grid; gap: 0.25rem; font-weight: 600; }
+  .phrase-database input, .phrase-database select, .phrase-database textarea,
+  #comment-submission-form textarea {
+    width: 100%; border: 1px solid #9aa0a6; border-radius: 0.25rem; padding: 0.5rem;
+  }
+  .phrase-database textarea, #comment-submission-form textarea { min-height: 5rem; }
+  .phrase-category { margin: 2rem 0; }
+  .phrase-category > h2 { border-bottom: 2px solid #d7dce1; padding-bottom: 0.5rem; }
+  .phrase-card { margin: 1rem 0; padding: 1rem; }
+  .phrase-card__heading { display: flex; align-items: flex-start; gap: 0.75rem; background: #f1f3f4; padding: 0.75rem; }
+  .phrase-card__heading h3 { flex: 1; margin: 0; font-size: 1.2rem; }
+  .phrase-card__definitions { margin: 1rem 0; }
+  .phrase-card__definitions p { margin: 0.5rem 0; }
+  .phrase-videos { display: grid; gap: 0.5rem; margin: 0.75rem 0; padding-left: 1.5rem; }
+  .phrase-video { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  .phrase-video__link { color: #0645ad; text-decoration: underline; }
+  .video-icon-link img { width: 30px; height: 30px; }
+  .vote-controls { display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; }
+  .vote-controls button, .phrase-database button, #comment-submission-form button {
+    border: 1px solid #747b83; border-radius: 0.25rem; padding: 0.35rem 0.6rem;
+    background: #fff; color: #202124; cursor: pointer;
+  }
+  .vote-controls button[aria-pressed="true"] { background: #e8f0fe; border-color: #1a73e8; }
+  .vote-total { min-width: 3rem; text-align: center; }
+  .phrase-add-video { border-top: 1px solid #e0e0e0; padding-top: 0.75rem; }
+  .vote-undo { position: fixed; z-index: 30; left: 50%; bottom: 1rem; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 1rem; max-width: calc(100vw - 2rem);
+    padding: 0.75rem 1rem; border-radius: 0.4rem; color: #fff; background: #303134; }
+  .database-video-modal { width: min(92vw, 960px); max-width: 92vw; max-height: 92vh; border: 0; padding: 0; background: transparent; }
+  .database-video-modal::backdrop { background: rgb(0 0 0 / 80%); }
+  .database-video-modal__surface { position: relative; max-height: 92vh; overflow-y: auto; background: #111; }
+  .database-video-modal__frame { aspect-ratio: 16 / 9; }
+  .database-video-modal__frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .database-video-modal__close { position: absolute; z-index: 2; top: 0.5rem; right: 0.5rem;
+    padding: 0.5rem 0.75rem; color: #fff; background: rgb(0 0 0 / 75%); cursor: pointer; }
+  .database-video-modal__comments { margin: 0; border-radius: 0; padding: 1rem; color: #202124; }
+  #database-comments-list { display: grid; gap: 0.75rem; max-height: 30vh; overflow-y: auto;
+    margin: 0; padding: 0; list-style: none; }
+  .database-comment { border-top: 1px solid #ddd; padding: 0.75rem 0.25rem 0; overflow-wrap: anywhere; }
+  .database-comment__header { display: flex; justify-content: space-between; gap: 1rem; }
+  .database-comment__text { margin: 0.4rem 0; white-space: pre-wrap; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  @media (max-width: 640px) {
+    .phrase-card__heading { align-items: flex-start; flex-wrap: wrap; }
+    .phrase-card__heading h3 { min-width: 60%; }
+    .database-video-modal { width: 100vw; max-width: 100vw; max-height: 100vh; }
+  }
+</style>
+
+<script src="/assets/js/database-app.js" defer></script>
+{% include "_includes/footer.njk" %}
+{% endblock %}
