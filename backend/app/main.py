@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import hmac
-import ipaddress
 import logging
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -19,6 +18,7 @@ from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 from pwdlib import PasswordHash
 
+from .auth import get_optional_user, require_csrf, require_user, router as auth_router
 from .config import settings
 from .database import Base, engine, get_session
 from .models import (
@@ -28,6 +28,7 @@ from .models import (
     Phrase,
     PhraseVote,
     PhraseVideo,
+    User,
     Video,
     VideoVote,
 )
@@ -57,15 +58,17 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=list(settings.allowed_origins),
-    allow_methods=["GET", "POST"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "DELETE"],
     allow_headers=["Content-Type", "X-CSRF-Token"],
 )
+app.include_router(auth_router, prefix="/api/v1")
 app.mount("/admin-assets", StaticFiles(directory=STATIC_DIR), name="admin-assets")
 app.add_middleware(
     SessionMiddleware,
     secret_key=settings.session_secret,
-    session_cookie="copsplaining_admin",
-    same_site="strict",
+    session_cookie="copsplaining_session",
+    same_site="lax" if not settings.is_production else "none",
     https_only=settings.is_production,
     max_age=60 * 60 * 8,
 )
@@ -98,24 +101,6 @@ def start_application() -> None:
         raise RuntimeError("DATABASE_SSL_CA must point to the DigitalOcean MySQL CA certificate.")
     if not settings.is_production:
         Base.metadata.create_all(bind=engine)
-
-
-def current_ip(request: Request) -> str:
-    candidate = request.client.host if request.client else ""
-    if settings.trust_proxy_headers:
-        forwarded = request.headers.get("x-forwarded-for", "")
-        forwarded_candidates = [part.strip() for part in forwarded.split(",") if part.strip()]
-        if forwarded_candidates:
-            candidate = forwarded_candidates[-1]
-
-    try:
-        return str(ipaddress.ip_address(candidate))
-    except ValueError as error:
-        logger.warning("Could not determine a valid client IP address.")
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="A valid client IP address could not be determined.",
-        ) from error
 
 
 def vote_total(session: Session, vote_model: type[Any], foreign_key: str, item_id: int) -> int:
@@ -167,14 +152,14 @@ def current_votes_for_ids(
     vote_model: type[Any],
     foreign_key: str,
     item_ids: list[int],
-    ip_address: str,
+    user_id: int | None,
 ) -> dict[int, int]:
-    if not item_ids:
+    if not item_ids or user_id is None:
         return {}
     rows = session.execute(
         select(getattr(vote_model, foreign_key), vote_model.vote).where(
             getattr(vote_model, foreign_key).in_(item_ids),
-            vote_model.ip_address == ip_address,
+            vote_model.user_id == user_id,
         )
     )
     return {int(item_id): int(vote) for item_id, vote in rows}
@@ -205,10 +190,10 @@ def health(session: Session = Depends(get_session)) -> dict[str, str]:
 
 @app.get("/api/v1/phrases")
 def list_phrases(
-    request: Request,
     session: Session = Depends(get_session),
+    user: User | None = Depends(get_optional_user),
 ) -> dict[str, list[dict[str, Any]]]:
-    ip_address = current_ip(request)
+    user_id = user.id if user and user.email_verified else None
     categories = session.scalars(select(Category).order_by(Category.id)).all()
     phrases = session.scalars(
         select(Phrase)
@@ -218,7 +203,7 @@ def list_phrases(
     phrase_ids = [phrase.id for phrase in phrases]
     phrase_totals = votes_for_ids(session, PhraseVote, "phrase_id", phrase_ids)
     phrase_user_votes = current_votes_for_ids(
-        session, PhraseVote, "phrase_id", phrase_ids, ip_address
+        session, PhraseVote, "phrase_id", phrase_ids, user_id
     )
     visible_phrases = [phrase for phrase in phrases if phrase_totals.get(phrase.id, 0) >= 0]
     visible_phrase_ids = [phrase.id for phrase in visible_phrases]
@@ -241,7 +226,7 @@ def list_phrases(
     video_ids = list(videos_by_id)
     video_totals = votes_for_ids(session, VideoVote, "video_id", video_ids)
     video_user_votes = current_votes_for_ids(
-        session, VideoVote, "video_id", video_ids, ip_address
+        session, VideoVote, "video_id", video_ids, user_id
     )
 
     videos_by_phrase: dict[int, list[dict[str, Any]]] = {}
@@ -304,10 +289,10 @@ def list_phrases(
 @app.get("/api/v1/videos/{video_id}/comments")
 def list_comments(
     video_id: int,
-    request: Request,
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=COMMENT_PAGE_SIZE, ge=1, le=COMMENT_PAGE_SIZE),
     session: Session = Depends(get_session),
+    user: User | None = Depends(get_optional_user),
 ) -> dict[str, Any]:
     video = session.get(Video, video_id)
     if video is None or video.status != "approved":
@@ -317,7 +302,6 @@ def list_comments(
     if not has_visible_video_link(session, video.id):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Video not found.")
 
-    ip_address = current_ip(request)
     score = func.coalesce(func.sum(CommentVote.vote), 0).label("vote_total")
     rows = session.execute(
         select(Comment, score)
@@ -332,7 +316,7 @@ def list_comments(
     page = rows[:limit]
     comment_ids = [comment.id for comment, _ in page]
     own_votes = current_votes_for_ids(
-        session, CommentVote, "comment_id", comment_ids, ip_address
+        session, CommentVote, "comment_id", comment_ids, user.id if user else None
     )
     return {
         "comments": [
@@ -351,7 +335,9 @@ def cast_vote(
     payload: VoteInput,
     request: Request,
     session: Session = Depends(get_session),
+    user: User = Depends(require_user),
 ) -> dict[str, Any]:
+    require_csrf(request)
     spec = VOTE_TABLES.get(entity_type)
     if spec is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vote target not found.")
@@ -376,11 +362,10 @@ def cast_vote(
         if not has_visible_video_link(session, parent_video.id):
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vote target not found.")
 
-    ip_address = current_ip(request)
     existing = session.scalar(
         select(vote_model).where(
             getattr(vote_model, foreign_key) == item_id,
-            vote_model.ip_address == ip_address,
+            vote_model.user_id == user.id,
         )
     )
     now = datetime.now(timezone.utc)
@@ -388,7 +373,7 @@ def cast_vote(
         session.add(
             vote_model(
                 **{foreign_key: item_id},
-                ip_address=ip_address,
+                user_id=user.id,
                 vote=payload.vote,
                 created_at=now,
                 updated_at=now,
@@ -405,7 +390,7 @@ def cast_vote(
         existing = session.scalar(
             select(vote_model).where(
                 getattr(vote_model, foreign_key) == item_id,
-                vote_model.ip_address == ip_address,
+                vote_model.user_id == user.id,
             )
         )
         if existing is None:
@@ -432,16 +417,17 @@ def undo_vote(
     item_id: int,
     request: Request,
     session: Session = Depends(get_session),
+    user: User = Depends(require_user),
 ) -> dict[str, Any]:
+    require_csrf(request)
     spec = VOTE_TABLES.get(entity_type)
     if spec is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Vote target not found.")
     _, foreign_key, vote_model = spec
-    ip_address = current_ip(request)
     existing = session.scalar(
         select(vote_model).where(
             getattr(vote_model, foreign_key) == item_id,
-            vote_model.ip_address == ip_address,
+            vote_model.user_id == user.id,
         )
     )
     if existing is None:
@@ -461,13 +447,6 @@ def undo_vote(
     session.commit()
     total = vote_total(session, vote_model, foreign_key, item_id)
     return {"vote_total": total, "my_vote": 0, "hidden": total < 0}
-
-
-def require_csrf(request: Request) -> None:
-    expected = request.session.get("csrf_token")
-    received = request.headers.get("x-csrf-token", "")
-    if not expected or not hmac.compare_digest(str(expected), received):
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid CSRF token.")
 
 
 def require_admin(request: Request) -> None:

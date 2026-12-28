@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class VoteInput(BaseModel):
@@ -46,4 +46,51 @@ class ReviewInput(BaseModel):
 
 class AdminRestoreInput(BaseModel):
     confirm_vote_reset: Literal[True]
+
+
+class AccountRegister(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    email: EmailStr
+    password: str = Field(min_length=12, max_length=128)
+
+
+class AccountLogin(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=128)
+
+
+class EmailInput(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
+
+    email: EmailStr
+
+
+class EmailChangeInput(EmailInput):
+    password: str | None = Field(default=None, max_length=128)
+
+
+class TokenInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    token: str = Field(min_length=32, max_length=128)
+
+
+class PasswordResetInput(TokenInput):
+    password: str = Field(min_length=12, max_length=128)
+
+
+class PasswordChangeInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=12, max_length=128)
+
+
+class AccountDeleteInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    password: str | None = Field(default=None, max_length=128)
 

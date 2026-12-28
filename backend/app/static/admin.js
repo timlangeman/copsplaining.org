@@ -135,15 +135,31 @@
     if (!container.children.length) emptyMessage(container, "No items are hidden by vote totals.");
   }
 
+  function renderSuspiciousLogins(items) {
+    var container = document.getElementById("suspicious-logins");
+    container.replaceChildren();
+    (items || []).forEach(function (item) {
+      var card = document.createElement("article");
+      card.appendChild(makeText("h3", item.ip_address));
+      card.appendChild(makeText("p", item.account_count + " accounts signed in from this exact IP."));
+      card.appendChild(makeText("p", (item.emails || []).join(", ")));
+      card.appendChild(makeText("p", "Review only; no automatic blocking or account linking."));
+      container.appendChild(card);
+    });
+    if (!container.children.length) emptyMessage(container, "No shared-IP login signals.");
+  }
+
   function loadAdminData() {
     return Promise.all([
       request("/admin/pending"),
       request("/admin/hidden"),
-      request("/admin/importable-videos")
+      request("/admin/importable-videos"),
+      request("/auth/admin/suspicious-logins")
     ]).then(function (results) {
       renderPending(results[0]);
       renderHidden(results[1].items);
       renderImportable(results[2].videos);
+      renderSuspiciousLogins(results[3].items);
     });
   }
 

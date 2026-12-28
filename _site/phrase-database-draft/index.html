@@ -190,7 +190,14 @@
 
 <main id="phrase-database-app" class="phrase-database mx-auto max-w-7xl px-4 py-8 sm:px-6"
       data-api-base="http://127.0.0.1:8000">
-  <h1 class="text-3xl font-extrabold">Copsplaining phrases</h1>
+  <header class="phrase-database__header">
+    <h1 class="text-3xl font-extrabold">Copsplaining phrases</h1>
+    <div id="account-controls" class="account-controls">
+      <span id="account-label">Checking sign-in…</span>
+      <button id="account-open" type="button">Sign in</button>
+      <button id="account-logout" type="button" hidden>Sign out</button>
+    </div>
+  </header>
   <p class="phrase-database__intro">Phrases are grouped by category and ordered by community vote totals.</p>
   <p class="phrase-database__intro"><a href="/privacy/">Read the phrase database privacy notice.</a></p>
   <p id="database-status" role="status" aria-live="polite"></p>
@@ -213,6 +220,70 @@
 
   <div id="phrase-categories"></div>
 </main>
+
+<dialog id="account-dialog" class="account-dialog">
+  <div class="account-dialog__surface">
+    <button id="account-close" class="account-dialog__close" type="button">Close</button>
+    <h2>Account</h2>
+    <p id="account-status" role="status" aria-live="polite"></p>
+    <nav class="account-dialog__nav" aria-label="Account options">
+      <button type="button" data-account-mode="login">Sign in</button>
+      <button type="button" data-account-mode="register">Create account</button>
+      <button type="button" data-account-mode="reset">Forgot password</button>
+      <button type="button" data-account-mode="manage" hidden>Account settings</button>
+    </nav>
+    <section data-account-panel="login">
+      <form id="account-login-form">
+        <label>Email <input name="email" type="email" autocomplete="email" required></label>
+        <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Sign in</button>
+      </form>
+      <div class="oauth-options" data-oauth-options></div>
+      <form id="resend-verification-form">
+        <label>Email for verification link <input name="email" type="email" autocomplete="email" required></label>
+        <button type="submit">Resend verification email</button>
+      </form>
+    </section>
+    <section data-account-panel="register" hidden>
+      <form id="account-register-form">
+        <label>Email <input name="email" type="email" autocomplete="email" required></label>
+        <label>Password (12 characters minimum) <input name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+        <button type="submit">Create account</button>
+      </form>
+      <div class="oauth-options" data-oauth-options></div>
+    </section>
+    <section data-account-panel="reset" hidden>
+      <form id="password-reset-request-form">
+        <label>Account email <input name="email" type="email" autocomplete="email" required></label>
+        <button type="submit">Send password reset link</button>
+      </form>
+      <form id="password-reset-complete-form" hidden>
+        <input name="token" type="hidden">
+        <label>New password <input name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+        <button type="submit">Set new password</button>
+      </form>
+    </section>
+    <section data-account-panel="manage" hidden>
+      <p id="account-email"></p>
+      <form id="account-email-form">
+        <label>New email <input name="email" type="email" autocomplete="email" required></label>
+        <label>Current password (if set) <input name="password" type="password" autocomplete="current-password"></label>
+        <button type="submit">Change email</button>
+      </form>
+      <form id="account-password-form">
+        <label>Current password <input name="current_password" type="password" autocomplete="current-password" required></label>
+        <label>New password (12 characters minimum) <input name="new_password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label>
+        <button type="submit">Change password</button>
+      </form>
+      <div class="oauth-options" data-oauth-options></div>
+      <div id="linked-providers"></div>
+      <form id="account-delete-form">
+        <label>Current password (if set) <input name="password" type="password" autocomplete="current-password"></label>
+        <button type="submit">Delete account</button>
+      </form>
+    </section>
+  </div>
+</dialog>
 
 <div id="vote-undo" class="vote-undo" role="status" aria-live="polite" hidden>
   <span id="vote-undo-message"></span>
@@ -243,6 +314,8 @@
 
 <style>
   .phrase-database { color: #202124; }
+  .phrase-database__header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .account-controls { display: flex; align-items: center; gap: .5rem; }
   .phrase-database__intro { margin: 0.5rem 0 1.25rem; color: #5f6368; }
   .phrase-database__submission, .phrase-card, .database-video-modal__comments {
     border: 1px solid #d7dce1;
@@ -276,6 +349,18 @@
   }
   .vote-controls button[aria-pressed="true"] { background: #e8f0fe; border-color: #1a73e8; }
   .vote-total { min-width: 3rem; text-align: center; }
+  .account-controls button, .account-dialog button {
+    border: 1px solid #747b83; border-radius: .25rem; padding: .4rem .65rem;
+    background: #fff; color: #202124; cursor: pointer;
+  }
+  .account-dialog { width: min(94vw, 36rem); max-height: 90vh; border: 0; border-radius: .5rem; padding: 0; }
+  .account-dialog::backdrop { background: rgb(0 0 0 / 65%); }
+  .account-dialog__surface { position: relative; max-height: 90vh; overflow-y: auto; padding: 1.5rem; background: #fff; }
+  .account-dialog__close { position: absolute; top: .75rem; right: .75rem; }
+  .account-dialog__nav, .oauth-options, #linked-providers { display: flex; flex-wrap: wrap; gap: .5rem; margin: .75rem 0; }
+  .account-dialog form { display: grid; gap: .75rem; margin: 1rem 0; }
+  .account-dialog label { display: grid; gap: .25rem; font-weight: 600; }
+  .account-dialog input { width: 100%; border: 1px solid #9aa0a6; border-radius: .25rem; padding: .5rem; }
   .phrase-add-video { border-top: 1px solid #e0e0e0; padding-top: 0.75rem; }
   .vote-undo { position: fixed; z-index: 30; left: 50%; bottom: 1rem; transform: translateX(-50%);
     display: flex; align-items: center; gap: 1rem; max-width: calc(100vw - 2rem);
@@ -296,6 +381,7 @@
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
   @media (max-width: 640px) {
+    .phrase-database__header { align-items: flex-start; flex-direction: column; }
     .phrase-card__heading { align-items: flex-start; flex-wrap: wrap; }
     .phrase-card__heading h3 { min-width: 60%; }
     .database-video-modal { width: 100vw; max-width: 100vw; max-height: 100vh; }

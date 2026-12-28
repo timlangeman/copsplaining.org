@@ -19,6 +19,18 @@ class Settings:
     admin_password_hash: str
     app_environment: str
     trust_proxy_headers: bool
+    auth_base_url: str
+    frontend_base_url: str
+    google_client_id: str
+    google_client_secret: str
+    github_client_id: str
+    github_client_secret: str
+    smtp_host: str
+    smtp_port: int
+    smtp_username: str
+    smtp_password: str
+    smtp_from_email: str
+    smtp_starttls: bool
 
     @property
     def is_production(self) -> bool:
@@ -39,6 +51,20 @@ def get_settings() -> Settings:
         admin_password_hash=os.getenv("ADMIN_PASSWORD_HASH", ""),
         app_environment=os.getenv("APP_ENV", "development"),
         trust_proxy_headers=os.getenv("TRUST_PROXY_HEADERS", "").lower() == "true",
+        auth_base_url=os.getenv("AUTH_BASE_URL", "http://localhost:8000").rstrip("/"),
+        frontend_base_url=os.getenv(
+            "FRONTEND_BASE_URL", "http://localhost:8080/phrase-database-draft/"
+        ),
+        google_client_id=os.getenv("GOOGLE_CLIENT_ID", ""),
+        google_client_secret=os.getenv("GOOGLE_CLIENT_SECRET", ""),
+        github_client_id=os.getenv("GITHUB_CLIENT_ID", ""),
+        github_client_secret=os.getenv("GITHUB_CLIENT_SECRET", ""),
+        smtp_host=os.getenv("SMTP_HOST", ""),
+        smtp_port=int(os.getenv("SMTP_PORT", "587")),
+        smtp_username=os.getenv("SMTP_USERNAME", ""),
+        smtp_password=os.getenv("SMTP_PASSWORD", ""),
+        smtp_from_email=os.getenv("SMTP_FROM_EMAIL", ""),
+        smtp_starttls=os.getenv("SMTP_STARTTLS", "true").lower() == "true",
     )
 
 

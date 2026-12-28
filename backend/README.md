@@ -29,8 +29,10 @@ YouTube Data API requests for every approved video and may consume quota.
 Comments are fetched once per video, up to 500 per video; an administrator can
 retry videos whose initial fetch failed.
 
-Build or serve Eleventy with `PHRASE_API_URL=http://127.0.0.1:8000`. The local
-API allows the default Eleventy development origins on port 8080.
+Build or serve Eleventy with `PHRASE_API_URL=http://localhost:8000`. The local
+API allows the default Eleventy development origin on port 8080. Keep the
+frontend and API on `localhost` (not a mix of `localhost` and `127.0.0.1`) so
+the development session cookie is sent consistently.
 
 ## Database and credentials
 
@@ -50,11 +52,32 @@ credentials or put them in generated frontend HTML:
 - `ALLOWED_ORIGINS`: comma-separated exact Eleventy site origins, without paths
 - `TRUST_PROXY_HEADERS`: leave `false` unless the deployed proxy is verified to
   overwrite or safely append a trusted client IP to `X-Forwarded-For`
+- `AUTH_BASE_URL`: public API origin, used for fixed OAuth callback URLs
+- `FRONTEND_BASE_URL`: exact HTTPS URL of `/phrase-database-draft/`, used for
+  verification and reset links
+- `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` and
+  `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`: optional OAuth credentials
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`,
+  `SMTP_FROM_EMAIL`, and `SMTP_STARTTLS`: transactional email configuration
 
-Raw client IP addresses are stored with vote rows to enforce one vote per IP
-and item. Keep database access restricted to the API and authorized operators.
-The API does not return stored IP addresses. The frontend contains a visible
-feature-specific privacy notice.
+Register these callback URLs with Google and GitHub:
+
+```text
+https://YOUR-API-HOST/api/v1/auth/oauth/google/callback
+https://YOUR-API-HOST/api/v1/auth/oauth/github/callback
+```
+
+For local OAuth, configure the matching `http://localhost:8000/api/v1/auth/oauth/google/callback`
+or GitHub callback and set `AUTH_BASE_URL=http://localhost:8000`. Only providers
+with complete client credentials are enabled. Email verification and password
+reset require an SMTP service.
+
+Votes are associated with verified user accounts, not IP addresses. Login and
+other authentication-attempt records contain a raw IP and keyed email
+fingerprint for 90 days. Exact-IP matches across multiple successful accounts
+are shown to admins as review-only signals; they do not prove common ownership,
+block voting, or merge accounts. Schedule the cleanup command below daily to
+enforce retention during low-traffic periods.
 
 For a new database, initialize tables and import the catalog from the repository
 root (or a checkout containing the same source files):
@@ -106,4 +129,24 @@ system; use a planned migration before changing production tables.
 
 The administrator console is served by the API at `/admin/`. It uses a
 password-hashed login, a signed secure session cookie in production, and CSRF
-tokens for state-changing admin actions.
+tokens for state-changing admin actions. It also shows exact-IP account
+signals to authorized admins.
+
+## Existing database upgrade
+
+Back up the existing database first. Apply
+`migrations/001_account_voting_mysql.sql` once before starting the revised API.
+It preserves previous vote totals as anonymous legacy votes and removes the IP
+addresses previously attached to votes. Then run `python -m app.init_db` to
+create any missing tables. For a new empty database, do not apply this
+migration; use `app.init_db`.
+
+Schedule this once-daily DigitalOcean cron command to remove login events older
+than 90 days and expired verification/reset tokens:
+
+```sh
+python -m app.auth_maintenance
+```
+
+The API host should use a custom domain under the same site as the frontend
+(for example, `api.copsplaining.org`) for reliable secure session cookies.

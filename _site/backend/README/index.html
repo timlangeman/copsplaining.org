@@ -19,8 +19,10 @@ environment and add <code>--fetch-comments</code> to the import command. This ma
 YouTube Data API requests for every approved video and may consume quota.
 Comments are fetched once per video, up to 500 per video; an administrator can
 retry videos whose initial fetch failed.</p>
-<p>Build or serve Eleventy with <code>PHRASE_API_URL=http://127.0.0.1:8000</code>. The local
-API allows the default Eleventy development origins on port 8080.</p>
+<p>Build or serve Eleventy with <code>PHRASE_API_URL=http://localhost:8000</code>. The local
+API allows the default Eleventy development origin on port 8080. Keep the
+frontend and API on <code>localhost</code> (not a mix of <code>localhost</code> and <code>127.0.0.1</code>) so
+the development session cookie is sent consistently.</p>
 <h2>Database and credentials</h2>
 <p><code>app/config.py</code> contains non-secret defaults. Supply production values through
 DigitalOcean App Platform runtime environment variables; do not commit
@@ -38,11 +40,28 @@ v3 and the narrowest available server-side restrictions</li>
 <li><code>ALLOWED_ORIGINS</code>: comma-separated exact Eleventy site origins, without paths</li>
 <li><code>TRUST_PROXY_HEADERS</code>: leave <code>false</code> unless the deployed proxy is verified to
 overwrite or safely append a trusted client IP to <code>X-Forwarded-For</code></li>
+<li><code>AUTH_BASE_URL</code>: public API origin, used for fixed OAuth callback URLs</li>
+<li><code>FRONTEND_BASE_URL</code>: exact HTTPS URL of <code>/phrase-database-draft/</code>, used for
+verification and reset links</li>
+<li><code>GOOGLE_CLIENT_ID</code> / <code>GOOGLE_CLIENT_SECRET</code> and
+<code>GITHUB_CLIENT_ID</code> / <code>GITHUB_CLIENT_SECRET</code>: optional OAuth credentials</li>
+<li><code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_USERNAME</code>, <code>SMTP_PASSWORD</code>,
+<code>SMTP_FROM_EMAIL</code>, and <code>SMTP_STARTTLS</code>: transactional email configuration</li>
 </ul>
-<p>Raw client IP addresses are stored with vote rows to enforce one vote per IP
-and item. Keep database access restricted to the API and authorized operators.
-The API does not return stored IP addresses. The frontend contains a visible
-feature-specific privacy notice.</p>
+<p>Register these callback URLs with Google and GitHub:</p>
+<pre><code class="language-text">https://YOUR-API-HOST/api/v1/auth/oauth/google/callback
+https://YOUR-API-HOST/api/v1/auth/oauth/github/callback
+</code></pre>
+<p>For local OAuth, configure the matching <code>http://localhost:8000/api/v1/auth/oauth/google/callback</code>
+or GitHub callback and set <code>AUTH_BASE_URL=http://localhost:8000</code>. Only providers
+with complete client credentials are enabled. Email verification and password
+reset require an SMTP service.</p>
+<p>Votes are associated with verified user accounts, not IP addresses. Login and
+other authentication-attempt records contain a raw IP and keyed email
+fingerprint for 90 days. Exact-IP matches across multiple successful accounts
+are shown to admins as review-only signals; they do not prove common ownership,
+block voting, or merge accounts. Schedule the cleanup command below daily to
+enforce retention during low-traffic periods.</p>
 <p>For a new database, initialize tables and import the catalog from the repository
 root (or a checkout containing the same source files):</p>
 <pre><code class="language-sh">cd backend
@@ -81,4 +100,18 @@ content. <code>create_all</code> is an initial schema bootstrap, not a schema mi
 system; use a planned migration before changing production tables.</p>
 <p>The administrator console is served by the API at <code>/admin/</code>. It uses a
 password-hashed login, a signed secure session cookie in production, and CSRF
-tokens for state-changing admin actions.</p>
+tokens for state-changing admin actions. It also shows exact-IP account
+signals to authorized admins.</p>
+<h2>Existing database upgrade</h2>
+<p>Back up the existing database first. Apply
+<code>migrations/001_account_voting_mysql.sql</code> once before starting the revised API.
+It preserves previous vote totals as anonymous legacy votes and removes the IP
+addresses previously attached to votes. Then run <code>python -m app.init_db</code> to
+create any missing tables. For a new empty database, do not apply this
+migration; use <code>app.init_db</code>.</p>
+<p>Schedule this once-daily DigitalOcean cron command to remove login events older
+than 90 days and expired verification/reset tokens:</p>
+<pre><code class="language-sh">python -m app.auth_maintenance
+</code></pre>
+<p>The API host should use a custom domain under the same site as the frontend
+(for example, <code>api.copsplaining.org</code>) for reliable secure session cookies.</p>

@@ -129,16 +129,90 @@ class Comment(Base):
     video: Mapped[Video] = relationship(back_populates="comments")
 
 
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    email: Mapped[str] = mapped_column(String(320), unique=True, nullable=False)
+    password_hash: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    email_verified: Mapped[bool] = mapped_column(nullable=False, default=False)
+    active: Mapped[bool] = mapped_column(nullable=False, default=True)
+    session_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
+class OAuthIdentity(Base):
+    __tablename__ = "oauth_identities"
+    __table_args__ = (
+        UniqueConstraint("provider", "subject", name="uq_oauth_provider_subject"),
+        UniqueConstraint("user_id", "provider", name="uq_oauth_user_provider"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    provider: Mapped[str] = mapped_column(String(20), nullable=False)
+    subject: Mapped[str] = mapped_column(String(255), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class AuthToken(Base):
+    __tablename__ = "auth_tokens"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    purpose: Mapped[str] = mapped_column(String(32), nullable=False)
+    new_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class LoginEvent(Base):
+    __tablename__ = "login_events"
+    __table_args__ = (
+        Index("ix_login_events_ip_time", "ip_address", "created_at"),
+        Index("ix_login_events_user_time", "user_id", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    email_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+    ip_address: Mapped[str] = mapped_column(String(45), nullable=False)
+    event_type: Mapped[str] = mapped_column(String(32), nullable=False, default="login")
+    successful: Mapped[bool] = mapped_column(nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
 class PhraseVote(Base):
     __tablename__ = "phrase_votes"
     __table_args__ = (
-        UniqueConstraint("phrase_id", "ip_address", name="uq_phrase_vote_ip"),
+        UniqueConstraint("phrase_id", "user_id", name="uq_phrase_vote_user"),
         CheckConstraint("vote IN (-1, 1)", name="ck_phrase_vote_value"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     phrase_id: Mapped[int] = mapped_column(ForeignKey("phrases.id"), nullable=False)
-    ip_address: Mapped[str] = mapped_column(String(45), nullable=False)
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
     vote: Mapped[int] = mapped_column(VoteValueType(), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
@@ -151,13 +225,15 @@ class PhraseVote(Base):
 class VideoVote(Base):
     __tablename__ = "video_votes"
     __table_args__ = (
-        UniqueConstraint("video_id", "ip_address", name="uq_video_vote_ip"),
+        UniqueConstraint("video_id", "user_id", name="uq_video_vote_user"),
         CheckConstraint("vote IN (-1, 1)", name="ck_video_vote_value"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     video_id: Mapped[int] = mapped_column(ForeignKey("videos.id"), nullable=False)
-    ip_address: Mapped[str] = mapped_column(String(45), nullable=False)
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
     vote: Mapped[int] = mapped_column(VoteValueType(), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
@@ -170,13 +246,15 @@ class VideoVote(Base):
 class CommentVote(Base):
     __tablename__ = "comment_votes"
     __table_args__ = (
-        UniqueConstraint("comment_id", "ip_address", name="uq_comment_vote_ip"),
+        UniqueConstraint("comment_id", "user_id", name="uq_comment_vote_user"),
         CheckConstraint("vote IN (-1, 1)", name="ck_comment_vote_value"),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     comment_id: Mapped[int] = mapped_column(ForeignKey("comments.id"), nullable=False)
-    ip_address: Mapped[str] = mapped_column(String(45), nullable=False)
+    user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
     vote: Mapped[int] = mapped_column(VoteValueType(), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()

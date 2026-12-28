@@ -192,14 +192,31 @@
   <h1 class="text-3xl font-extrabold">Phrase database privacy notice</h1>
   <p>This notice describes the database-backed phrase feature while it is in preview.</p>
 
-  <h2 class="mt-6 text-xl font-bold">Votes and IP addresses</h2>
+  <h2 class="mt-6 text-xl font-bold">Accounts and votes</h2>
   <p>
-    When you vote, the API stores your IP address with your vote so it can limit
-    each IP address to one current vote per item, update that vote when you
-    vote again, and support the five-second undo action. The address is kept in
-    the server-side database and is not included in public API responses.
-    Vote records remain until a successful undo within five seconds or an
-    administrator clears the votes for an item.
+    You must sign in with a verified email account to vote. The API associates
+    each vote with your account so you can change it or undo it within five
+    seconds. If you delete your account, your votes remain in anonymous totals
+    and are no longer associated with your account.
+  </p>
+
+  <h2 class="mt-6 text-xl font-bold">Login security and IP addresses</h2>
+  <p>
+    For account security and abuse review, the service records login attempts
+    with an IP address and a keyed fingerprint of the email address. These
+    records are access-restricted and automatically removed after 90 days.
+    Successful logins from the same exact IP across multiple accounts may be
+    flagged for administrator review only; an IP match does not establish that
+    accounts belong to the same person and does not automatically block or
+    combine accounts.
+  </p>
+
+  <h2 class="mt-6 text-xl font-bold">Account and provider data</h2>
+  <p>
+    Email/password accounts store a password hash, never the original password.
+    Google or GitHub sign-in stores the provider identifier and verified email
+    needed to authenticate your account. Password reset and email verification
+    links use short-lived, single-use tokens.
   </p>
 
   <h2 class="mt-6 text-xl font-bold">Submissions and YouTube comments</h2>

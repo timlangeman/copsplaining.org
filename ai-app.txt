@@ -101,4 +101,14 @@ Database credentials: Should the “configuration file” contain only non-secre
   - the database connection should be stored in a settings default python configuration file
 
 
-What questions do you have about the following prompt?  Create the code for the eleventy frontend and python backend.
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+What questions do you have about the following prompt? 
+
+Revise the use of IP addresses to track votes.  Instead of IP addresses, create a user login account that ties votes to a login account. Enable Users to tie their account to an email addresss or authenticate using an OAuth Social logins like Google, Twitter, Facebook, Instagram, LinkedIn, or GitHub.
+Track the login and ip_address when the user logins in so that votes can be flagged as suspicious if the same person uses the multiple login accounts from the same group of IP addresses.
+Modify the frontend to include a login/logout link in the upper right corner, as well as forms to create and modify the login account.  Include forgot password functionality.  Hash all passwords and follow other security and privacy best practices.
+
+
+
+
+Please Create/Revise the code for the eleventy frontend and python backend.
