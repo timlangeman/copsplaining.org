@@ -19,6 +19,13 @@
   var commentsList = document.getElementById("database-comments-list");
   var commentsMore = document.getElementById("database-comments-more");
   var commentForm = document.getElementById("comment-submission-form");
+  var accountDialog = document.getElementById("account-dialog");
+  var accountStatus = document.getElementById("account-status");
+  var accountLabel = document.getElementById("account-label");
+  var accountOpen = document.getElementById("account-open");
+  var accountLogout = document.getElementById("account-logout");
+  var csrfToken = "";
+  var authState = { authenticated: false, providers: [], linked_providers: [] };
   var currentVideoId = null;
   var commentOffset = 0;
   var commentsHaveMore = false;
@@ -42,6 +49,10 @@
       { "Content-Type": "application/json" },
       requestOptions.headers || {}
     );
+    requestOptions.credentials = "include";
+    if (requestOptions.method && requestOptions.method !== "GET" && csrfToken) {
+      requestOptions.headers["X-CSRF-Token"] = csrfToken;
+    }
     return fetch(apiBase + path, requestOptions).then(function (response) {
       return response.json().catch(function () {
         return {};
@@ -208,6 +219,95 @@
       });
   }
 
+  function accountMessage(message, isError) {
+    accountStatus.textContent = message || "";
+    accountStatus.dataset.error = isError ? "true" : "false";
+  }
+
+  function setAccountMode(mode) {
+    accountDialog.querySelectorAll("[data-account-panel]").forEach(function (panel) {
+      panel.hidden = panel.dataset.accountPanel !== mode;
+    });
+  }
+
+  function renderAuthState(data) {
+    authState = data;
+    csrfToken = data.csrf_token || "";
+    var signedIn = Boolean(data.authenticated && data.user);
+    accountLabel.textContent = signedIn ? data.user.email : "Not signed in";
+    accountOpen.textContent = signedIn ? "Account" : "Sign in";
+    accountLogout.hidden = !signedIn;
+    accountDialog.querySelector('[data-account-mode="manage"]').hidden = !signedIn;
+    accountDialog.querySelectorAll("[data-oauth-options]").forEach(function (container) {
+      container.replaceChildren();
+      (data.providers || []).forEach(function (provider) {
+        var link = document.createElement("a");
+        link.className = "account-oauth-link";
+        link.href = apiBase + "/api/v1/auth/oauth/" + encodeURIComponent(provider) +
+          "/start" + (container.closest('[data-account-panel="manage"]') ? "?link=1" : "");
+        link.textContent = (container.closest('[data-account-panel="manage"]') ? "Link " : "Continue with ") +
+          (provider === "github" ? "GitHub" : "Google");
+        container.appendChild(link);
+      });
+    });
+    var linked = document.getElementById("linked-providers");
+    linked.replaceChildren();
+    (data.linked_providers || []).forEach(function (provider) {
+      var button = makeText("button", "", "Unlink " + (provider === "github" ? "GitHub" : "Google"));
+      button.type = "button";
+      button.dataset.unlinkProvider = provider;
+      linked.appendChild(button);
+    });
+    document.getElementById("account-email").textContent = signedIn ? "Signed in as " + data.user.email : "";
+  }
+
+  function refreshAuth() {
+    return api("/api/v1/auth/session").then(renderAuthState);
+  }
+
+  function submitAccountForm(form, path, transform, successMessage) {
+    var payload = {};
+    new FormData(form).forEach(function (value, key) { payload[key] = value; });
+    if (transform) payload = transform(payload);
+    return api(path, {
+      method: "POST",
+      body: JSON.stringify(payload)
+    }).then(function (result) {
+      accountMessage(result.message || successMessage || "Request completed.", false);
+      if (result.csrf_token) csrfToken = result.csrf_token;
+      form.reset();
+      return refreshAuth().then(function () {
+        if (authState.authenticated) setAccountMode("manage");
+      });
+    }).catch(function (error) {
+      accountMessage(error.message, true);
+    });
+  }
+
+  function handleAccountHash() {
+    var match = /^#(verify_email|change_email|password_reset)=([^&]+)$/.exec(window.location.hash);
+    if (!match) return;
+    var purpose = match[1];
+    var token = decodeURIComponent(match[2]);
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    accountDialog.showModal();
+    if (purpose === "password_reset") {
+      setAccountMode("reset");
+      var resetForm = document.getElementById("password-reset-complete-form");
+      resetForm.hidden = false;
+      resetForm.elements.token.value = token;
+      accountMessage("Choose a new password. This link can be used only once.", false);
+      return;
+    }
+    var endpoint = purpose === "verify_email" ? "/api/v1/auth/verify-email" : "/api/v1/auth/email/confirm";
+    api(endpoint, { method: "POST", body: JSON.stringify({ token: token }) })
+      .then(function (result) {
+        accountMessage(result.message, false);
+        return refreshAuth();
+      })
+      .catch(function (error) { accountMessage(error.message, true); });
+  }
+
   function showUndo(entityType, itemId, expiresAt) {
     if (undoTimer) window.clearTimeout(undoTimer);
     undoState = { entityType: entityType, itemId: itemId, expiresAt: expiresAt };
@@ -363,9 +463,35 @@
 
   document.addEventListener("click", function (event) {
     if (!(event.target instanceof Element)) return;
+    var modeButton = event.target.closest("button[data-account-mode]");
+    if (modeButton) {
+      setAccountMode(modeButton.dataset.accountMode);
+      accountMessage("", false);
+      accountDialog.showModal();
+      return;
+    }
+
+    var unlinkButton = event.target.closest("button[data-unlink-provider]");
+    if (unlinkButton) {
+      api("/api/v1/auth/oauth/" + encodeURIComponent(unlinkButton.dataset.unlinkProvider) + "/unlink", {
+        method: "POST",
+        body: "{}"
+      }).then(function (result) {
+        accountMessage(result.message, false);
+        return refreshAuth();
+      }).catch(function (error) { accountMessage(error.message, true); });
+      return;
+    }
+
     var voteButton = event.target.closest("button[data-vote-type]");
     if (voteButton) {
       event.preventDefault();
+      if (!authState.authenticated) {
+        setAccountMode("login");
+        accountMessage("Sign in with a verified account to vote.", false);
+        accountDialog.showModal();
+        return;
+      }
       voteButton.disabled = true;
       vote(
         voteButton.dataset.voteType,
@@ -433,6 +559,69 @@
     });
   });
 
+  document.getElementById("account-login-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    submitAccountForm(event.currentTarget, "/api/v1/auth/login", null, "Signed in.")
+      .then(function () { return loadCatalog(); });
+  });
+  document.getElementById("account-register-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    submitAccountForm(event.currentTarget, "/api/v1/auth/register", null, "Check your email for a verification link.");
+  });
+  document.getElementById("resend-verification-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    submitAccountForm(event.currentTarget, "/api/v1/auth/resend-verification", null, "Check your email.");
+  });
+  document.getElementById("password-reset-request-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    submitAccountForm(event.currentTarget, "/api/v1/auth/password-reset/request", null, "If the account exists, reset instructions will be sent.");
+  });
+  document.getElementById("password-reset-complete-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    submitAccountForm(event.currentTarget, "/api/v1/auth/password-reset/complete");
+  });
+  document.getElementById("account-email-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    submitAccountForm(event.currentTarget, "/api/v1/auth/email/change");
+  });
+  document.getElementById("account-password-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    submitAccountForm(event.currentTarget, "/api/v1/auth/password/change");
+  });
+  document.getElementById("account-delete-form").addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (!window.confirm("Delete your account and login history? Your votes remain in anonymous totals.")) return;
+    var payload = { password: event.currentTarget.elements.password.value || null };
+    api("/api/v1/auth/account", { method: "DELETE", body: JSON.stringify(payload) })
+      .then(function () {
+        accountDialog.close();
+        return refreshAuth();
+      })
+      .then(loadCatalog)
+      .catch(function (error) { accountMessage(error.message, true); });
+  });
+  accountLogout.addEventListener("click", function () {
+    api("/api/v1/auth/logout", { method: "POST", body: "{}" })
+      .then(refreshAuth)
+      .then(loadCatalog)
+      .catch(function (error) { setStatus("Could not sign out: " + error.message, true); });
+  });
+  accountOpen.addEventListener("click", function () {
+    setAccountMode(authState.authenticated ? "manage" : "login");
+    accountMessage("", false);
+    accountDialog.showModal();
+  });
+  document.getElementById("account-close").addEventListener("click", function () {
+    accountDialog.close();
+  });
+  accountDialog.querySelectorAll("[data-account-mode]").forEach(function (button) {
+    button.addEventListener("click", function () {
+      if (button.dataset.accountMode === "manage" && !authState.authenticated) return;
+      setAccountMode(button.dataset.accountMode);
+      accountMessage("", false);
+    });
+  });
+
   undoButton.addEventListener("click", undoLastVote);
   commentsMore.addEventListener("click", function () { loadComments(false); });
   commentsList.addEventListener("scroll", function () {
@@ -462,5 +651,14 @@
     currentVideoId = null;
   });
 
-  loadCatalog();
+  refreshAuth().then(function () {
+    if (new URLSearchParams(window.location.search).get("oauth") === "success") {
+      accountMessage("Signed in successfully.", false);
+      accountDialog.showModal();
+      window.history.replaceState(null, "", window.location.pathname);
+    }
+    return loadCatalog();
+  }).then(handleAccountHash).catch(function (error) {
+    setStatus("Could not initialize account session: " + error.message, true);
+  });
 })();
