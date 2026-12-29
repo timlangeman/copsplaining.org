@@ -27,11 +27,23 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 PHRASE_MATCH_ALIASES = {
     "this is just procedure": "this is just standard procedure",
     "i smell an odor of marijuana / alcohol": "i smell an odor of marijuana",
+    "i smell an odor of marijuana / i smellan odor of alcohol": (
+        "i smell an odor of marijuana"
+    ),
     "we can do this the easy way or the hard way. (police imitation": (
         "we can do this the easy way or the hard way"
     ),
     "we can do this the easy way or the hard way. (police imitation)": (
         "we can do this the easy way or the hard way"
+    ),
+    "we can do this the easy way or the hard way (police imitation": (
+        "we can do this the easy way or the hard way"
+    ),
+    "when i'm telling you to have a seat, then you're going to listen (new": (
+        "when i'm telling you to have a seat, then you're going to listen (new"
+    ),
+    "when i'm telling you to have a seat, then you're going to listen. (new": (
+        "when i'm telling you to have a seat, then you're going to listen (new"
     ),
 }
 

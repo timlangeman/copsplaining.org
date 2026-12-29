@@ -195,6 +195,12 @@ If you have the key, add it to .env without pasting it into chat or shell histor
 
 The script will then load it from .env. I checked only whether the key was present; I did not send it to Google to test its validity.
 
+-------------------------------------------------------------------------------------------------------
+
+Please copy the phrases and responses on header.njk and replace these phrases and responses on examples.org
+
+
+
 
 -------------------------------------------------------------------------------------------------------
 
