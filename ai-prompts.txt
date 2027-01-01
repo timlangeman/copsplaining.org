@@ -139,6 +139,55 @@ Save the mysql database configuration in a configuration file.
 How do I configure my development machine (localhost) python app to talk with a remote Digital Ocean database that exists behind a firewall?  The Digital Ocean database is accessible via ssh.
 
 
+1. Temporarily map the database hostname to a loopback address in /etc/hosts:
+
+127.0.0.2 your-db-hostname.db.ondigitalocean.com
+
+Replace the example hostname with the exact database hostname. Remove this entry after you stop using the tunnel.
+
+  - How do I configure hosts on my Apple desktop?
+
+
+2. Open the tunnel in a terminal and leave it running:
+
+ssh -o ExitOnForwardFailure=yes \
+    -o ServerAliveInterval=60 \
+    -o ServerAliveCountMax=3 \
+    -N -L 127.0.0.2:25060:your-db-hostname.db.ondigitalocean.com:25060 \
+    SSH_USER@BASTION_HOST
+
+
+3. In a second terminal, export the app’s settings before starting it:
+
+export DATABASE_URL='mysql+pymysql://DB_USER:DB_PASSWORD@your-db-hostname.db.ondigitalocean.com:25060/DB_NAME?charset=utf8mb4'
+export DATABASE_SSL_CA='/path/to/digitalocean-ca.pem'
+
+If the password contains URL-reserved characters, URL-encode it first. The app reads these settings at startup via config.py, and database.py uses the CA certificate to verify the TLS connection.
+
+
+
+4. Start the API from the backend directory:
+
+cd backend
+../.venv/bin/python -m uvicorn app.main:app --reload --port 8000
+
+
+You can check the database connection with:
+
+curl http://127.0.0.1:8000/api/v1/health
+
+
+The database URL keeps DigitalOcean’s real hostname, so TLS can verify it, while the hosts-file entry directs the local connection into the SSH tunnel. Don’t expose the forwarded port beyond loopback or commit database credentials.
+
+Important: this app automatically runs create_all when APP_ENV is anything other than production. Don’t point your local development app at a production database without changing that behavior or using a separate development database/schema; startup may create tables there.
+
+
+
+
+stop at Tammy's office
+
+
+
 
 
 -------------------------------------------------------------------------------------------------------
@@ -200,6 +249,45 @@ The script will then load it from .env. I checked only whether the key was prese
 Please copy the phrases and responses on header.njk and replace these phrases and responses on examples.org
 
 
+
+-------------------------------------------------------------------------------------------------------
+
+
+Where should the "transcripts" that contain transcripts for the numbered video links be saved in "copsplaining.org"?
+
+
+Please change the path to "transcripts" so that it points to "copsplaining.org/assets/transcripts"
+
+
+What questions do you have about the following prompt:
+
+
+Why does in "phrase-video-review.html" 'Proposed numbered link" says: "No numbered links proposed."
+
+I expect the script to lookup the transcripts in "copsplaining.org/assets/transcripts" for each numbered video in header.njk and output a ranked numbered list.
+
+
+I expect some matches because these numbered links are the result of earlier, less strict transcript matches.  This script is simply performing and ranking a stricter match.  Is it possible to rank the matches less strictly, but using these factors in the ranking process?
+
+
+-------------------------------------------------------------------------------------------------------
+
+What questions do you have about the following prompt:
+
+Please use the ranking algorithm in rank_phrase_videos.py to replace the ranked number list in header.njk with the new ranked numbers.
+
+
+
+-------------------------------------------------------------------------------------------------------
+
+The key is not configured: the script can’t find a non-empty YOUTUBE_API_KEY in your environment or .env. The .env file is already git-ignored and owner-only.
+
+Create a key in Google Cloud Console: select or create a project, enable YouTube Data API v3, then go to APIs & Services → Credentials → Create credentials → API key. Restrict the key to YouTube Data API v3.
+
+If you have the key, add it to .env without pasting it into chat or shell history:
+
+
+The script will then load it from .env. I checked only whether the key was present; I did not send it to Google to test its validity.
 
 
 -------------------------------------------------------------------------------------------------------
