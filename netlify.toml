@@ -4,3 +4,4 @@
 
 [build.environment]
   NODE_VERSION = "26"
+  SECRETS_SCAN_OMIT_KEYS = "YOUTUBE_API_KEY"
